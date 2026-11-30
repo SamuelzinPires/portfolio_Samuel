@@ -127,10 +127,10 @@
   --dur-media: 200ms;
   --dur-lenta: 400ms;
 
-  /* Abertura M1 (A0 caos → A1 organizando → A2 tela de log): total ≈ 3,2 s */
-  --dur-a0-caos: 900ms;
-  --dur-a1-organizar: 1500ms;
-  --dur-a2-revelar: 800ms;
+  /* Abertura M1 (A0 caos → A1 organizando → A2 tela de log): 2,9 s, abaixo do teto de 3 s */
+  --dur-a0-caos: 800ms;
+  --dur-a1-organizar: 1400ms;
+  --dur-a2-revelar: 700ms;
 
   /* Zoom (Z1 raio de proximidade → Z2 mergulho → Z3 linha do tempo) */
   --dur-z1-acender: 400ms; /* ponto acende/apaga ao entrar/sair do raio */
@@ -148,6 +148,7 @@
   --camada-conteudo: 1;
   --camada-menu: 10;
   --camada-painel: 20; /* painel fixo do celular */
+  --camada-abertura: 90; /* abertura da home: acima de tudo, menos do cursor e do "pular para o conteúdo" */
   --camada-cursor: 100;
 
   /*

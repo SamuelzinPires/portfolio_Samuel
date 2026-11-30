@@ -1,5 +1,9 @@
 ---
-// Home = tela A2 em HTML real e estático. A abertura (A0→A1) e a malha WebGL entram por cima, na V2.
+// Home = tela A2 em HTML real e estático. Por cima dela entram a abertura (A0→A1, 1ª página da visita)
+// e a malha WebGL; sem JavaScript, sem WebGL ou com movimento reduzido, sobra exatamente a A2 parada.
+import Abertura from '../components/Abertura.astro';
+import Malha from '../components/Malha.astro';
+import { logDaHome } from '../data/pipeline';
 import { site } from '../data/site';
 import Pagina from '../layouts/Pagina.astro';
 ---
@@ -9,13 +13,20 @@ import Pagina from '../layouts/Pagina.astro';
   descricao={`${site.nome}, engenheiro de dados júnior em Goiânia/GO. ${site.resumo}`}
   fonteTitulo={false}
 >
+  <Abertura slot="antes" />
   <section class="hero-a2">
     <div class="hero-a2__texto">
       <ol class="log" role="list" aria-label="Log de execução do pipeline">
-        <li><span class="log__hora">00:00:01</span><span class="log__nivel">INFO</span><span>extract</span><span class="log__msg">buscando dados na fonte</span></li>
-        <li><span class="log__hora">00:00:02</span><span class="log__nivel">INFO</span><span>transform</span><span class="log__msg">limpando e padronizando</span></li>
-        <li><span class="log__hora">00:00:03</span><span class="log__nivel">INFO</span><span>audit</span><span class="log__msg">validando a qualidade</span></li>
-        <li><span class="log__hora">00:00:04</span><span class="log__nivel log__nivel--ok">OK</span><span>load</span><span class="log__msg">carga concluída, sem duplicar</span></li>
+        {
+          logDaHome.map((linha) => (
+            <li>
+              <span class="log__hora">{linha.hora}</span>
+              <span class:list={['log__nivel', linha.nivel === 'OK' && 'log__nivel--ok']}>{linha.nivel}</span>
+              <span>{linha.etapa}</span>
+              <span class="log__msg">{linha.mensagem}</span>
+            </li>
+          ))
+        }
       </ol>
       <h1 class="hero-nome">{site.nome}<span class="hero-nome__cursor" aria-hidden="true"></span></h1>
       <p class="cargo"><span aria-hidden="true">&gt; </span>{site.titulo}</p>
@@ -25,6 +36,6 @@ import Pagina from '../layouts/Pagina.astro';
         <a class="botao botao--secundario" href="/contato"><span aria-hidden="true">[</span>contato<span aria-hidden="true">]</span></a>
       </div>
     </div>
-    <div class="malha" aria-hidden="true"></div>
+    <Malha />
   </section>
 </Pagina>

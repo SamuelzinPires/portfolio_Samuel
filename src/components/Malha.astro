@@ -1,0 +1,13 @@
+---
+// Malha de pontos da home. O fundo em CSS (.malha) é a base e fica sozinho sem JavaScript, sem WebGL,
+// com movimento reduzido ou com economia de dados. Quando dá, src/scripts/malha.ts desenha a mesma grade
+// com WebGL por cima (e ela passa a reagir ao cursor). É decoração: fica fora do leitor de tela.
+---
+
+<div class="malha" aria-hidden="true" data-malha>
+  <canvas class="malha__tela"></canvas>
+</div>
+
+<script>
+  import '../scripts/malha';
+</script>

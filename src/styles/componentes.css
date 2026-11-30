@@ -3078,6 +3078,473 @@ button.endpoint:hover {
   background-blend-mode: normal;
 }
 
+/* WebGL por cima (home): a tela fica vazia até o 1º quadro; aí o fundo em CSS sai (src/scripts/malha-cena.ts) */
+.malha__tela {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.malha--webgl {
+  background-image: none;
+}
+
+.malha--webgl::before,
+.malha--webgl::after {
+  content: none;
+}
+
+/* ── Abertura da home (A0 caos → A1 organizando → revelar) ──────────── */
+/* Camada por cima da tela inicial; só aparece com <html data-abertura> (src/scripts/porteiro.js).
+   O CSS faz a animação inteira e esconde a camada no fim: sem o script, nada fica preso na frente.
+   Marcos: --t1 = fim do caos (começa a organizar) · --t2 = começa a revelar · --fim = acabou. */
+
+.abertura {
+  display: none;
+}
+
+[data-abertura] .abertura {
+  --t1: var(--dur-a0-caos);
+  --t2: calc(var(--dur-a0-caos) + var(--dur-a1-organizar));
+  --fim: calc(var(--t2) + var(--dur-a2-revelar));
+  position: fixed;
+  inset: 0;
+  z-index: var(--camada-abertura);
+  display: block;
+  overflow: hidden;
+  background: var(--cor-fundo);
+  animation: abertura-sai var(--dur-media) linear calc(var(--fim) - var(--dur-media)) forwards;
+}
+
+[data-abertura] .abertura.abertura--saindo {
+  animation: abertura-pula var(--dur-media) linear forwards;
+}
+
+@keyframes abertura-sai {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* igual à de cima: precisa de outro nome para recomeçar na hora em que a pessoa pula */
+@keyframes abertura-pula {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes abertura-surge {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes abertura-some {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.abertura__cena {
+  position: absolute;
+  inset: 0;
+}
+
+/* lixo: pedaços de log e pontos soltos, atrás do texto */
+.abertura__lixo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  animation: abertura-treme var(--t1) var(--ease-caos) both;
+}
+
+@keyframes abertura-treme {
+  from {
+    transform: translate(0.5rem, -0.375rem);
+  }
+}
+
+.abertura__ponto {
+  fill: var(--cor-azul-claro);
+  opacity: 0.7;
+}
+
+.abertura__nuvem {
+  transform-box: view-box;
+  transform-origin: 50% 82%; /* celular: a malha fica embaixo */
+  animation: abertura-nuvem var(--dur-a1-organizar) var(--ease-organizar) var(--t1) forwards;
+}
+
+@keyframes abertura-nuvem {
+  to {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+}
+
+.abertura__frag {
+  --atraso: 0ms;
+  fill: var(--cor-apagado);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-micro);
+  opacity: 0.7;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: abertura-lixo calc(var(--dur-a1-organizar) * 0.55) var(--ease-organizar) calc(var(--t1) + var(--atraso)) forwards;
+}
+
+.abertura__frag--m {
+  font-size: clamp(0.875rem, 1.25vw, 1.125rem);
+}
+
+.abertura__frag--g {
+  font-size: clamp(1.25rem, 2.6vw, 2.375rem);
+}
+
+.abertura__frag--azul {
+  fill: var(--cor-azul-claro);
+  opacity: 0.95;
+}
+
+.abertura__frag--ambar {
+  fill: var(--cor-ambar);
+}
+
+.abertura__frag--texto {
+  fill: var(--cor-texto);
+  opacity: 0.55;
+}
+
+.abertura__frag--v1 {
+  --atraso: 140ms;
+}
+
+.abertura__frag--v2 {
+  --atraso: 300ms;
+}
+
+.abertura__frag--v3 {
+  --atraso: 460ms;
+}
+
+@keyframes abertura-lixo {
+  to {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+
+@media (max-width: 767px) {
+  .abertura__so-largo {
+    display: none;
+  }
+}
+
+/* a réplica da tela inicial: mesmas classes, mesmas posições */
+.abertura__replica {
+  position: relative;
+}
+
+/* duas barras ou dois conteúdos com o mesmo nome quebrariam a transição entre páginas */
+.abertura__replica .barra,
+.abertura__replica .pagina__main {
+  view-transition-name: none;
+}
+
+.abertura__replica .rodape {
+  visibility: hidden; /* ocupa o lugar do rodapé de verdade; por cima vai o estado do pipeline */
+}
+
+.abertura__replica .barra {
+  animation: abertura-surge var(--dur-lenta) var(--ease-padrao) var(--t1) both;
+}
+
+/* log: as linhas encaixam uma a uma; a 4ª só no fim, quando a carga termina */
+.abertura__linha {
+  animation: abertura-linha calc(var(--dur-a1-organizar) * 0.45) var(--ease-organizar) both;
+}
+
+.abertura__linha--0 {
+  animation-delay: calc(var(--t1) + 80ms);
+}
+
+.abertura__linha--1 {
+  animation-delay: calc(var(--t1) + 330ms);
+}
+
+.abertura__linha--2 {
+  animation-delay: calc(var(--t1) + 580ms);
+}
+
+.abertura__linha--3 {
+  animation:
+    abertura-carga-solta var(--dur-a1-organizar) linear var(--t1) both,
+    abertura-carga-encaixa calc(var(--dur-a2-revelar) * 0.4) var(--ease-saida) var(--t2) forwards;
+}
+
+@keyframes abertura-linha {
+  from {
+    opacity: 0;
+    transform: translate(7vw, -2vh) rotate(-4deg);
+  }
+}
+
+@keyframes abertura-carga-solta {
+  0% {
+    opacity: 0;
+    transform: translate(4vw, 3vh) rotate(4deg);
+  }
+  30% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0.45;
+    transform: translate(1.5vw, 1.25vh) rotate(2deg);
+  }
+}
+
+@keyframes abertura-carga-encaixa {
+  from {
+    opacity: 0.45;
+    transform: translate(1.5vw, 1.25vh) rotate(2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* nome: parte embaralhado de dois cantos e se corrige letra a letra no caminho */
+.abertura__palavra {
+  display: inline-block;
+  animation: abertura-nome var(--dur-a1-organizar) var(--ease-organizar) var(--t1) both;
+}
+
+.abertura__palavra--1 {
+  --dx: 1vw;
+  --dy: 9vh;
+  --giro: -7deg;
+}
+
+.abertura__palavra--2 {
+  --dx: 9vw;
+  --dy: 30vh;
+  --giro: 5deg;
+}
+
+@keyframes abertura-nome {
+  from {
+    color: var(--cor-apagado);
+    transform: translate(var(--dx), var(--dy)) rotate(var(--giro));
+  }
+}
+
+.abertura__letra {
+  --ordem: 0ms;
+  position: relative;
+  animation: abertura-letra 1ms linear calc(var(--t1) + var(--ordem)) both;
+}
+
+@keyframes abertura-letra {
+  from {
+    color: transparent;
+  }
+}
+
+.abertura__letra::after {
+  content: attr(data-errada);
+  position: absolute;
+  left: 0;
+  color: var(--cor-apagado);
+  animation: abertura-some 1ms linear calc(var(--t1) + var(--ordem)) forwards;
+}
+
+.abertura__letra--1 { --ordem: 50ms; }
+.abertura__letra--2 { --ordem: 100ms; }
+.abertura__letra--3 { --ordem: 150ms; }
+.abertura__letra--4 { --ordem: 200ms; }
+.abertura__letra--5 { --ordem: 250ms; }
+.abertura__letra--6 { --ordem: 300ms; }
+.abertura__letra--7 { --ordem: 350ms; }
+.abertura__letra--8 { --ordem: 400ms; }
+.abertura__letra--9 { --ordem: 450ms; }
+.abertura__letra--10 { --ordem: 500ms; }
+.abertura__letra--11 { --ordem: 550ms; }
+.abertura__letra--12 { --ordem: 600ms; }
+.abertura__letra--13 { --ordem: 650ms; }
+.abertura__letra--14 { --ordem: 700ms; }
+.abertura__letra--15 { --ordem: 750ms; }
+.abertura__letra--16 { --ordem: 800ms; }
+.abertura__letra--17 { --ordem: 850ms; }
+.abertura__letra--18 { --ordem: 900ms; }
+.abertura__letra--19 { --ordem: 950ms; }
+.abertura__letra--20 { --ordem: 1000ms; }
+.abertura__letra--21 { --ordem: 1050ms; }
+.abertura__letra--22 { --ordem: 1100ms; }
+.abertura__letra--23 { --ordem: 1150ms; }
+
+.abertura__cursor {
+  animation: abertura-surge 1ms linear calc(var(--t2) + 150ms) both;
+}
+
+/* cargo e frase: palavras soltas que se juntam em linhas */
+.abertura__peca {
+  display: inline-block;
+  animation: abertura-peca var(--dur-a1-organizar) var(--ease-organizar) var(--t1) both;
+}
+
+@keyframes abertura-peca {
+  0% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--giro));
+  }
+  12% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.abertura__peca--0 { --dx: -1vw; --dy: 4vh; --giro: -6deg; }
+.abertura__peca--1 { --dx: 7vw; --dy: 6vh; --giro: 5deg; }
+.abertura__peca--2 { --dx: 2vw; --dy: -1vh; --giro: -4deg; }
+.abertura__peca--3 { --dx: 11vw; --dy: 2vh; --giro: 7deg; }
+.abertura__peca--4 { --dx: -2vw; --dy: 8vh; --giro: 3deg; }
+.abertura__peca--5 { --dx: 5vw; --dy: -2vh; --giro: -8deg; }
+.abertura__peca--6 { --dx: 14vw; --dy: 5vh; --giro: 4deg; }
+.abertura__peca--7 { --dx: 1vw; --dy: 10vh; --giro: -3deg; }
+
+.abertura__acoes {
+  animation: abertura-botoes calc(var(--dur-a2-revelar) * 0.45) var(--ease-saida) calc(var(--t2) + 80ms) both;
+}
+
+@keyframes abertura-botoes {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+/* malha: a grade aparece enquanto a nuvem de pontos vai até ela */
+.abertura__area {
+  position: relative;
+  min-height: 13.75rem;
+}
+
+.abertura__area .abertura__grade {
+  position: absolute;
+  inset: 0;
+  animation: abertura-surge calc(var(--dur-a1-organizar) * 0.8) linear calc(var(--t1) + 200ms) both;
+}
+
+/* rodapé da camada: o estado do pipeline */
+.abertura__estado {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  border-top: var(--borda);
+  background: var(--cor-fundo);
+}
+
+.abertura__passos {
+  display: grid;
+  padding-block: var(--esp-5);
+}
+
+.abertura__passo {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  font-size: var(--texto-rotulo);
+  color: var(--cor-apagado);
+}
+
+.abertura__bolinha {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--raio-ponto);
+  background: var(--cor-azul-claro);
+}
+
+.abertura__nota {
+  display: none;
+  margin-left: auto;
+}
+
+.abertura__passo--a0 {
+  animation: abertura-some 1ms linear var(--t1) forwards;
+}
+
+.abertura__passo--a0 .abertura__bolinha {
+  background: var(--cor-ambar);
+}
+
+.abertura__passo--a1 {
+  animation:
+    abertura-surge 1ms linear var(--t1) both,
+    abertura-some 1ms linear var(--t2) forwards;
+}
+
+.abertura__passo--ok {
+  animation: abertura-surge 1ms linear var(--t2) both;
+}
+
+.abertura__passo--ok .abertura__bolinha {
+  background: var(--cor-ok);
+}
+
+.abertura__pular {
+  position: absolute;
+  right: var(--margem-pagina);
+  bottom: var(--esp-9);
+  gap: 0.5ch;
+  background: var(--cor-painel);
+}
+
+@media (pointer: coarse) {
+  .abertura__esc {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .abertura__nota {
+    display: inline;
+  }
+}
+
+@media (min-width: 1024px) {
+  .abertura__nuvem {
+    transform-origin: 76% 50%; /* computador: a malha fica à direita */
+  }
+
+  .abertura__palavra--1 {
+    --dx: 3vw;
+    --dy: 2vh;
+  }
+
+  .abertura__palavra--2 {
+    --dx: 34vw;
+    --dy: 21vh;
+  }
+
+  .hero-a2 .abertura__area {
+    align-self: stretch;
+    min-height: 28rem;
+  }
+}
+
 /* ── Cursor personalizado ──────────────────────────────────────────── */
 /* Os dois elementos ficam no layout (Base.astro); src/scripts/cursor.ts os move e só liga com mouse (pointer: fine).
    Com "reduzir movimento" o cursor continua, mas o anel cola no ponto e nada anima. Sem JavaScript, ficam invisíveis. */

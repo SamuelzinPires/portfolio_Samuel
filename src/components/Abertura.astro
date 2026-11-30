@@ -1,0 +1,115 @@
+---
+// Abertura da home: A0 caos → A1 organizando → revelar (2,9 s). Só aparece quando o porteiro
+// (src/scripts/porteiro.js) marca <html data-abertura>; a tela inicial de verdade fica inteira por baixo.
+// Como as peças caem no lugar certo: a camada é uma réplica da tela inicial, com as mesmas classes. Cada linha,
+// palavra e letra parte de uma posição bagunçada (transform) e termina sem transform nenhum, ou seja, exatamente
+// sobre o texto real. Nada é medido em JavaScript, e o CSS faz a animação inteira (e tira a camada no fim).
+// Posições do lixo: atributos de SVG (a regra de segurança não aceita style="" no HTML).
+import { fragmentos, nomeCaos } from '../data/abertura';
+import { logDaHome } from '../data/pipeline';
+import { site } from '../data/site';
+import Barra from './Barra.astro';
+import Rodape from './Rodape.astro';
+
+// nome: cada letra sabe qual era a errada e em que ordem se corrige
+const caos = nomeCaos.split(' ');
+let ordem = 0;
+const nome = site.nome.split(' ').map((palavra, i) => ({
+  grupo: i < 2 ? 1 : 2, // "Samuel Pires" parte de um canto e "de Miranda" de outro, como no print A0
+  letras: [...palavra].map((certa, j) => {
+    const errada = caos[i]?.[j];
+    return { certa, errada: errada && errada !== certa ? errada : undefined, ordem: ordem++ % 24 };
+  }),
+}));
+
+const palavrasCargo = site.titulo.split(' ');
+const palavrasResumo = site.resumo.split(' ');
+let peca = 0;
+/** Reparte as peças entre 8 posições de partida (classes no CSS). */
+const partida = () => `abertura__peca abertura__peca--${(peca++ * 3) % 8}`;
+
+// pontos soltos: sorteio com semente (o mesmo desenho em todo build)
+let semente = 20261129;
+const sorteio = () => (semente = (semente * 48271) % 2147483647) / 2147483647;
+const pontos = Array.from({ length: 190 }, (_, i) => ({
+  x: Math.round(sorteio() * 1000) / 10,
+  y: Math.round(sorteio() * 920) / 10,
+  r: sorteio() > 0.85 ? 2.6 : 1.7,
+  celular: i < 70,
+}));
+---
+
+<div class="abertura" data-abertura-camada>
+  <div class="abertura__cena" aria-hidden="true" inert>
+    <svg class="abertura__lixo">
+      <g class="abertura__nuvem">
+        {pontos.map((p) => <circle class:list={['abertura__ponto', !p.celular && 'abertura__so-largo']} cx={`${p.x}%`} cy={`${p.y}%`} r={p.r} />)}
+      </g>
+      {
+        fragmentos.map((item, i) => (
+          <svg x={`${item.x}%`} y={`${item.y}%`} overflow="visible" class:list={[!item.celular && 'abertura__so-largo']}>
+            <g transform={`rotate(${item.giro})`}>
+              <text class={`abertura__frag abertura__frag--${item.tamanho} abertura__frag--${item.cor} abertura__frag--v${i % 4}`} dy="0.8em">
+                {item.texto}
+              </text>
+            </g>
+          </svg>
+        ))
+      }
+    </svg>
+
+    <div class="pagina abertura__replica">
+      <div class="container"><Barra /></div>
+      <div class="pagina__main container">
+        <section class="hero-a2">
+          <div class="hero-a2__texto">
+            <ol class="log" role="list">
+              {
+                logDaHome.map((linha, i) => (
+                  <li class={`abertura__linha abertura__linha--${i}`}>
+                    <span class="log__hora">{linha.hora}</span>
+                    <span class:list={['log__nivel', linha.nivel === 'OK' && 'log__nivel--ok']}>{linha.nivel}</span>
+                    <span>{linha.etapa}</span>
+                    <span class="log__msg">{linha.mensagem}</span>
+                  </li>
+                ))
+              }
+            </ol>
+            {/* nome, cargo e frase escritos sem quebra entre as marcas: um espaço a mais mudaria a posição das letras */}
+            <p class="hero-nome">{nome.map((palavra, i) => [i > 0 ? ' ' : '', <span class={`abertura__palavra abertura__palavra--${palavra.grupo}`}>{palavra.letras.map((letra) => (letra.errada ? <span class={`abertura__letra abertura__letra--${letra.ordem}`} data-errada={letra.errada}>{letra.certa}</span> : letra.certa))}</span>])}<span class="hero-nome__cursor abertura__cursor"></span></p>
+            <p class="cargo"><span class={partida()}>&gt;</span>{palavrasCargo.map((palavra) => [' ', <span class={partida()}>{palavra}</span>])}</p>
+            <p class="hero-a2__resumo">{palavrasResumo.map((palavra, i) => [i > 0 ? ' ' : '', <span class={partida()}>{palavra}</span>])}</p>
+            <div class="acoes abertura__acoes">
+              <span class="botao botao--primario"><span>[</span>ver projetos<span>]</span></span>
+              <span class="botao botao--secundario"><span>[</span>contato<span>]</span></span>
+            </div>
+          </div>
+          <div class="abertura__area">
+            <div class="malha abertura__grade"></div>
+          </div>
+        </section>
+      </div>
+      <div class="container"><Rodape /></div>
+    </div>
+
+    <div class="abertura__estado">
+      <div class="container abertura__passos">
+        <p class="abertura__passo abertura__passo--a0">
+          <span class="abertura__bolinha"></span>pipeline iniciando · 0/4 tarefas<span class="abertura__nota">lendo fonte…</span>
+        </p>
+        <p class="abertura__passo abertura__passo--a1">
+          <span class="abertura__bolinha"></span>pipeline rodando · 2/4 tarefas<span class="abertura__nota">organizando…</span>
+        </p>
+        <p class="abertura__passo abertura__passo--ok"><span class="abertura__bolinha"></span>pipeline ok · 4/4 tarefas</p>
+      </div>
+    </div>
+  </div>
+
+  <button class="botao botao--secundario abertura__pular" type="button">
+    <span aria-hidden="true">[</span><span>pular<span class="abertura__esc"> · esc</span></span><span aria-hidden="true">]</span>
+  </button>
+</div>
+
+<script>
+  import '../scripts/abertura';
+</script>

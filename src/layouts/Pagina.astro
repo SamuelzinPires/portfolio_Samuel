@@ -18,6 +18,7 @@ interface Props {
 ---
 
 <Base {...Astro.props}>
+  <slot name="antes" slot="antes" />
   <div class="pagina">
     <div class="container"><Barra /></div>
     <main id="conteudo" class="pagina__main container">

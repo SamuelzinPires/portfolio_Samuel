@@ -9,6 +9,7 @@ import 'lenis/dist/lenis.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/componentes.css';
+import porteiroFonte from '../scripts/porteiro.js?raw';
 // Só os arquivos do 1º paint: latino, normal (o variável cobre todos os pesos). Tudo vem do próprio site (nada de CDN).
 import fonteLatina from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 import fonteTituloLatina from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
@@ -32,6 +33,9 @@ const absoluta = (caminho: string) => (Astro.site ? new URL(caminho, Astro.site)
 const caminho = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const url = absoluta(caminho);
 const imagemAbsoluta = absoluta(imagem);
+// A regra de segurança libera o porteiro pela impressão digital do texto: o fim de linha precisa ser o mesmo
+// no Windows (que pode gravar CRLF) e na Vercel
+const porteiro = porteiroFonte.replace(/\r\n?/g, '\n');
 ---
 
 <!doctype html>
@@ -43,6 +47,8 @@ const imagemAbsoluta = absoluta(imagem);
     <meta name="description" content={descricao} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#0D1117" />
+    <!-- Porteiro da abertura (src/scripts/porteiro.js): roda antes do 1º paint. Único script embutido do site -->
+    <script is:inline set:html={porteiro} />
     <!-- Ícone: SVG nos navegadores atuais, .ico nos antigos, PNG de 180 px na tela de início do iPhone (public/) -->
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -71,6 +77,8 @@ const imagemAbsoluta = absoluta(imagem);
   </head>
   <body>
     <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+    <!-- camadas que precisam existir no 1º paint, antes do conteúdo (a abertura da home) -->
+    <slot name="antes" />
     <slot />
     <!-- Cursor personalizado: persiste entre páginas para não "pular" na navegação -->
     <div id="cursor" class="cursor" aria-hidden="true" transition:persist="cursor">
