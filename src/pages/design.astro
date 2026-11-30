@@ -9,6 +9,7 @@ import ContatoDag from '../components/contato/ContatoDag.astro';
 import EmailTexto from '../components/EmailTexto.astro';
 import PecaAssinatura from '../components/pecas/PecaAssinatura.astro';
 import CurvaProjetos from '../components/projetos/CurvaProjetos.astro';
+import MapaProjetos from '../components/projetos/MapaProjetos.astro';
 import { carregarCertificados, resumir } from '../lib/certificados';
 import { HORIZONTAL, LIMITE_TITULO, VERTICAL } from '../lib/curva';
 import { carregarProjetos, resumirProjetos } from '../lib/projetos';
@@ -582,7 +583,7 @@ const resumoCertificados = resumir(certificadosReais);
     </section>
 
     <section class="ds-secao" aria-labelledby="t-lista">
-      <h2 id="t-lista"><span class="ds-num">12</span> tela de projetos (linha curva)</h2>
+      <h2 id="t-lista"><span class="ds-num">12</span> tela de projetos (mapa e linha curva)</h2>
       <p class="ds-apagado">
         Modelo P5: cada projeto é um ponto numa curva, o mais antigo à esquerda; no celular, o mais recente em cima. O nome é o link
         (<code class="ds-codigo-inline">/projetos/&lt;slug&gt;</code>) e a chamada (campo <code class="ds-codigo-inline">chamada</code>, opcional)
@@ -594,6 +595,15 @@ const resumoCertificados = resumir(certificadosReais);
         <code class="ds-codigo-inline">&lt;ol&gt;</code>: o leitor de tela anuncia “lista, {projetosRecentes.length} itens” e o Tab vai do mais recente ao mais antigo,
         nos dois layouts. Sem JavaScript a tela aparece inteira e todos os links funcionam.
       </p>
+
+      <h3 class="ds-sub">mapa de pontos · a partir de 1024 px (o que está no site desde 30/11)</h3>
+      <p class="ds-apagado">
+        Z3 do Paper: um ponto por projeto no mês em que começou, ligados em ordem por um tracejado. Mouse ou foco no nome acende o ponto (verde) e
+        abre o resumo; o ponto, o nome e o resumo levam ao projeto. Perto do cursor a grade acende (azul apagado, azul, azul claro, verde). A
+        geometria vem de <code class="ds-codigo-inline">src/lib/mapa.ts</code> (<code class="ds-codigo-inline">MapaProjetos.astro</code>). Abaixo de
+        1024 px o site usa a curva vertical, que se desenha com a rolagem. A curva horizontal, abaixo, ficou só como referência.
+      </p>
+      <MapaProjetos projetos={projetosRecentes} idBase="mapa-ds" />
 
       <h3 class="ds-sub">horizontal · a partir de 1312 px</h3>
       <p class="ds-apagado">

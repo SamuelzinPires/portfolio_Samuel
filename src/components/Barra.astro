@@ -14,7 +14,7 @@ const atual = (href: string) => caminho === href || caminho.startsWith(`${href}/
 
 <header class="barra">
   <a class="barra__prompt" href="/" aria-label="Samuel Pires de Miranda, página inicial">
-    <span class="barra__usuario">samuel@dados</span>:{pasta}{subpagina && <span class="barra__sub">/{subpagina}</span>}$
+    <span class="barra__usuario">samuel@dados</span>:{pasta}{subpagina && <span class="barra__sub">/{subpagina}</span>}$<span class="barra__digitando" aria-hidden="true" data-digitando></span>
   </a>
   <nav aria-label="Principal">
     <ul class="barra__nav" role="list">

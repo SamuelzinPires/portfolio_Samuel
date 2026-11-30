@@ -145,9 +145,15 @@ const quando = (inicio: Date, fim?: Date) => (fim ? intervaloMeses(inicio, fim) 
                   <stop offset="0" class="curva__parada--passado" />
                   <stop offset="1" class="curva__parada--presente" />
                 </linearGradient>
+                {/* o que está dentro deste retângulo aparece: inteiro por padrão; o efeito de desenhar muda a altura */}
+                <mask id={`${idV}-mascara`} maskUnits="userSpaceOnUse" x="0" y="0" width={v.largura} height={v.altura}>
+                  <rect data-revela x="0" y="0" width={v.largura} height={v.altura} fill="#fff" />
+                </mask>
               </defs>
-              <path class="curva__traco" d={v.caminho} stroke={`url(#${idV})`} />
-              <path class="curva__cauda" d={v.cauda} />
+              <g mask={`url(#${idV}-mascara)`}>
+                <path class="curva__traco" d={v.caminho} stroke={`url(#${idV})`} />
+                <path class="curva__cauda" d={v.cauda} />
+              </g>
               <text class="marca" x={v.hoje.x} y={v.hoje.y}>
                 hoje
               </text>
@@ -161,7 +167,7 @@ const quando = (inicio: Date, fim?: Date) => (fim ? intervaloMeses(inicio, fim) 
                   const { titulo, tipo, inicio, fim, destaque } = projeto.data;
                   return (
                     <li class="no-v">
-                      <svg class="no-v__faixa" aria-hidden="true" width={v.largura} height={p.espaco}>
+                      <svg class="no-v__faixa" aria-hidden="true" width={v.largura} height={p.espaco} data-altura-do-ponto={18}>
                         {p.recente && <circle class="halo" cx={p.x} cy={18} r="16" />}
                         <circle
                           class:list={['ponto', p.recente && 'ponto--recente']}
@@ -195,4 +201,5 @@ const quando = (inicio: Date, fim?: Date) => (fim ? intervaloMeses(inicio, fim) 
 
 <script>
   import '../../scripts/curva';
+  import '../../scripts/curva-desenho';
 </script>

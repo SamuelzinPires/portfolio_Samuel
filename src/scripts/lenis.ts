@@ -13,6 +13,14 @@ export function iniciarLenis() {
   cancelar = adicionar((tempo) => lenis.raf(tempo));
 }
 
+/** Rola até um elemento (ou posição): suave com o Lenis; sem ele, a rolagem nativa (parada com movimento reduzido). */
+export function rolarPara(alvo: HTMLElement | number, segundos = 1.2) {
+  if (instancia) return instancia.scrollTo(alvo, { duration: segundos });
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  if (typeof alvo === 'number') window.scrollTo({ top: alvo, behavior });
+  else alvo.scrollIntoView({ behavior });
+}
+
 export function destruirLenis() {
   cancelar?.();
   cancelar = null;

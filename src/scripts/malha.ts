@@ -3,7 +3,7 @@
 // tocou ou rolou. Parada, a malha é igual ao fundo em CSS, então nada muda de cara; e o carregamento da página não
 // paga o custo de ligar a placa de vídeo (no celular simulado do Lighthouse, mais de 1 s de página travada).
 // Sem uso: movimento reduzido, economia de dados ou sem WebGL → fica o fundo de pontos em CSS.
-export {};
+import { usarMalha, vistaDaCena } from './cena';
 
 let desfazer: (() => void) | null = null;
 let pedido: AbortController | null = null; // o carregamento em andamento: trocar de página cancela
@@ -61,15 +61,23 @@ async function ligar() {
   if (signal.aborted) return;
   await primeiraInteracao(signal);
   await momentoLivre();
-  const tela = caixa.querySelector('canvas');
-  if (signal.aborted || !tela || !caixa.isConnected) return;
+  // com a cena de rolagem (computador) a mesma malha é desenhada na tela inteira, por cima da caixa
+  const daCena = document.documentElement.hasAttribute('data-cena') ? document.querySelector<HTMLElement>('[data-cena-tela]') : null;
+  const alvo = daCena ?? caixa;
+  const tela = alvo.querySelector('canvas');
+  if (signal.aborted || !tela || !alvo.isConnected) return;
   // um contexto só, criado na própria tela da malha; sem ele (WebGL desligado) o Three nem é baixado
   const contexto = tela.getContext('webgl2', { antialias: false, powerPreference: 'low-power' });
-  if (!contexto) return;
+  if (!contexto) return usarMalha(null);
   try {
     const { criarMalha } = await import('./malha-cena');
-    if (signal.aborted || !caixa.isConnected) return;
-    desfazer = criarMalha(caixa, contexto, { comMouse: matchMedia('(hover: hover) and (pointer: fine)').matches });
+    if (signal.aborted || !alvo.isConnected) return;
+    const malha = criarMalha(alvo, contexto, {
+      comMouse: matchMedia('(hover: hover) and (pointer: fine)').matches,
+      vista: daCena ? vistaDaCena : undefined,
+    });
+    if (daCena) usarMalha(malha);
+    desfazer = malha.destruir;
   } catch {
     // o download falhou (rede): o fundo em CSS continua sendo a malha
   }

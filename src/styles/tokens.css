@@ -45,6 +45,9 @@
   --cor-prox-perto: var(--cor-azul);
   --cor-prox-muito-perto: var(--cor-verde);
   --cor-prox-centro: var(--cor-texto);
+  /* borda do raio no Z1/Z2 e no mapa (Paper): azul apagado, a meio caminho do fundo. Só ponto, nunca texto */
+  --cor-prox-fraco: #2A4F8F;
+  --cor-chip-fundo: #0F2A52; /* caixa "projetos · N registros" do Z1; texto claro em cima: 12:1 */
 
   /* ── Tipografia ────────────────────────────────────────────────────── */
   --fonte-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', Consolas, 'Liberation Mono', monospace;

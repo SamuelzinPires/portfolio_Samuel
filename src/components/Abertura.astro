@@ -61,7 +61,8 @@ const pontos = Array.from({ length: 190 }, (_, i) => ({
     <div class="pagina abertura__replica">
       <div class="container"><Barra /></div>
       <div class="pagina__main container">
-        <section class="hero-a2">
+        {/* as mesmas caixas da home (percurso → palco → hero), para as medidas baterem */}
+        <div class="percurso"><div class="percurso__palco"><section class="hero-a2">
           <div class="hero-a2__texto">
             <ol class="log" role="list">
               {
@@ -80,14 +81,14 @@ const pontos = Array.from({ length: 190 }, (_, i) => ({
             <p class="cargo"><span class={partida()}>&gt;</span>{palavrasCargo.map((palavra) => [' ', <span class={partida()}>{palavra}</span>])}</p>
             <p class="hero-a2__resumo">{palavrasResumo.map((palavra, i) => [i > 0 ? ' ' : '', <span class={partida()}>{palavra}</span>])}</p>
             <div class="acoes abertura__acoes">
-              <span class="botao botao--primario"><span>[</span>ver projetos<span>]</span></span>
               <span class="botao botao--secundario"><span>[</span>contato<span>]</span></span>
+              <span class="dica-rolagem">role <span>↓</span> próximo estágio: projetos</span>
             </div>
           </div>
           <div class="abertura__area">
             <div class="malha abertura__grade"></div>
           </div>
-        </section>
+        </section></div></div>
       </div>
       <div class="container"><Rodape /></div>
     </div>

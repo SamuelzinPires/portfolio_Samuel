@@ -1,0 +1,75 @@
+---
+// A tela de projetos, usada pela /projetos e pela home (Z3): cabeçalho, filtro por ano e os dois desenhos.
+//   · a partir de 1024 px: o mapa de pontos (MapaProjetos);
+//   · abaixo disso: a linha curva em pé (CurvaProjetos), que se desenha com a rolagem (scripts/curva-desenho.ts).
+// Os dois saem do build; o CSS escolhe um. Filtro: cada ano com projetos tem o seu desenho pronto (nada é calculado
+// no navegador). Com um ano só, "todos" e o ano mostram o mesmo. Sem JavaScript aparecem todos e o filtro some.
+import { periodo } from '../../lib/datas';
+import { carregarProjetos, resumirProjetos } from '../../lib/projetos';
+import TextoSeta from '../TextoSeta.astro';
+import CurvaProjetos from './CurvaProjetos.astro';
+import MapaProjetos from './MapaProjetos.astro';
+
+interface Props {
+  /** "h1" na /projetos; "h2" na home, onde o h1 é o nome. */
+  nivel?: 'h1' | 'h2';
+  id?: string;
+}
+
+const { nivel: Titulo = 'h1', id } = Astro.props;
+const projetos = (await carregarProjetos()).reverse();
+const linha = resumirProjetos(projetos);
+const anos = [...new Set(projetos.map((p) => String(p.data.inicio.getUTCFullYear())))];
+// com 2 anos ou mais, um desenho por ano além do "todos"
+const vistas = [
+  { chave: 'todos', projetos },
+  ...(anos.length > 1 ? anos.map((a) => ({ chave: a, projetos: projetos.filter((p) => String(p.data.inicio.getUTCFullYear()) === a) })) : []),
+];
+const antigo = projetos.at(-1)?.data.inicio;
+const fim = projetos.some((p) => !p.data.fim) ? undefined : new Date(Math.max(...projetos.map((p) => p.data.fim!.getTime())));
+const intervalo = antigo ? periodo(antigo, fim).replace('–', '-') : '';
+---
+
+<section class="projetos" id={id} aria-labelledby="projetos-titulo" data-projetos>
+  <header class="cabeca-pagina cabeca-pagina--lista">
+    {
+      linha && (
+        <p class="linha-resumo" aria-hidden="true">
+          <span class="projetos__no-mapa">// mapa de pontos · {intervalo}</span>
+          <span class="projetos__na-curva">
+            &gt; <TextoSeta texto={linha} />
+          </span>
+        </p>
+      )
+    }
+    <div class="cabeca-pagina__linha">
+      <Titulo class="titulo-pagina" id="projetos-titulo">projetos</Titulo>
+      <p class="lead cabeca-pagina__lead cabeca-pagina__lead--sempre cabeca-pagina__lead--lado">
+        <span class="projetos__no-mapa">Cada ponto é um projeto. Aproxime o cursor: o ponto acende e abre um resumo. Clique para abrir a ficha.</span>
+        <span class="projetos__na-curva">Do mais recente, em cima, para o mais antigo. Toque num nome para abrir o projeto.</span>
+      </p>
+    </div>
+    <div class="filtro-ano" role="group" aria-label="Filtrar projetos por ano" data-filtro hidden>
+      <span class="filtro-ano__rotulo" aria-hidden="true">ano</span>
+      <button type="button" class="filtro-ano__opcao" data-ano="todos" aria-pressed="true">todos</button>
+      {anos.map((a) => <button type="button" class="filtro-ano__opcao" data-ano={a} aria-pressed="false">{a}</button>)}
+    </div>
+  </header>
+
+  {
+    vistas.map((vista) => (
+      <div class="projetos__vista" data-vista={vista.chave} hidden={vista.chave !== 'todos'}>
+        <div class="projetos__mapa">
+          <MapaProjetos projetos={vista.projetos} idBase={`mapa-${vista.chave}`} />
+        </div>
+        <div class="projetos__curva">
+          <CurvaProjetos projetos={vista.projetos} forcar="vertical" idBase={`curva-${vista.chave}`} />
+        </div>
+      </div>
+    ))
+  }
+</section>
+
+<script>
+  import '../../scripts/projetos';
+</script>

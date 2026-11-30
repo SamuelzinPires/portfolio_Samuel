@@ -1,0 +1,43 @@
+---
+// Peças da cena de rolagem (Z1 e Z2 do Paper): a tela inteira da malha, o anel do ponto "projetos", o raio de
+// proximidade, a caixa de registros, a consulta e o rodapé. Só existe no computador com mouse (html[data-cena]);
+// quem move tudo é src/scripts/cena.ts. É decoração (aria-hidden): o caminho do teclado é o "role ↓" da A2.
+import TextoSeta from './TextoSeta.astro';
+
+interface Props {
+  total: number;
+}
+
+const { total } = Astro.props;
+const registros = `${total} ${total === 1 ? 'registro' : 'registros'}`;
+const colunas = ['#', 'projeto', 'tipo', 'período', 'stack', 'destaque', 'ação'];
+---
+
+<div class="cena" aria-hidden="true">
+  <div class="cena__tela" data-cena-tela><canvas class="malha__tela"></canvas></div>
+  <svg class="cena__traco">
+    <circle class="cena__raio" data-c="raio"></circle>
+    <line class="cena__ligacao" data-c="ligacao"></line>
+    <circle class="cena__fora" data-c="fora"></circle>
+    <circle class="cena__anel" data-c="anel"></circle>
+    <circle class="cena__miolo" data-c="miolo"></circle>
+  </svg>
+  <a class="cena__chip" href="#projetos" tabindex="-1" data-c="chip">
+    <span class="cena__chip-titulo"><strong>projetos</strong> <span>{registros}</span></span>
+    <span>role ↓ ou clique para entrar</span>
+  </a>
+  <div class="cena__consulta" data-c="consulta">
+    <p class="cena__sql"><span>&gt;</span> SELECT * FROM projetos;</p>
+    <p class="cena__colunas">{colunas.map((c) => <span>{c}</span>)}</p>
+    <p class="cena__achados">{registros} {total === 1 ? 'encontrado' : 'encontrados'}</p>
+  </div>
+  <div class="cena__rodape" data-c="rodape">
+    <p class="cena__estado"><span class="cena__bolinha"></span>zoom no ponto: projetos</p>
+    <p class="cena__passo cena__passo--z1"><TextoSeta texto="scroll → zoom no ponto" /></p>
+    <p class="cena__passo cena__passo--z2"><TextoSeta texto="scroll → abre a linha do tempo" /></p>
+  </div>
+</div>
+
+<script>
+  import '../scripts/cena';
+</script>

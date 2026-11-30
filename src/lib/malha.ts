@@ -5,8 +5,13 @@
 export const TETO = { completa: 3000, leve: 600 } as const;
 export type Nivel = keyof typeof TETO;
 
-/** Cor de cada ponto parado: os mesmos degraus do shader. */
-export const COR = { longe: 0, azul: 1, claro: 2, verde: 3 } as const;
+/** Degraus de cor da malha, do mais apagado ao mais aceso (os mesmos do shader). */
+export const COR = { longe: 0, fraco: 1, azul: 2, claro: 3, verde: 4 } as const;
+
+/** Cor de um ponto pela distância ao centro aceso: limites em px para verde, azul claro, azul e azul fraco. */
+export function corPorDistancia(d: number, [verde, claro, azul, fraco]: readonly number[]): number {
+  return d <= verde ? COR.verde : d <= claro ? COR.claro : d <= azul ? COR.azul : d <= fraco ? COR.fraco : COR.longe;
+}
 
 /** Quantos pontos cabem num eixo: o primeiro fica a meio passo da borda, como no CSS. */
 export function pontosNoEixo(tamanho: number, passo: number): number {
@@ -29,29 +34,27 @@ export function meioDaGrade(tamanho: number, passo: number): number {
 export interface Grade {
   /** x, y, 0 de cada ponto, em px a partir do canto de cima à esquerda. */
   posicoes: Float32Array;
-  /** COR de cada ponto parado. */
-  cores: Float32Array;
   total: number;
 }
 
-export function montarGrade(largura: number, altura: number, passo: number, raioClaro: number, raioVerde: number): Grade {
-  const colunas = pontosNoEixo(largura, passo);
-  const linhas = pontosNoEixo(altura, passo);
-  const total = colunas * linhas;
+/**
+ * A grade que cobre uma área de `largura` × `altura`. `origem` é o canto de uma outra área (a caixa da malha na A2)
+ * com a qual os pontos precisam coincidir: na cena de rolagem a grade começa na tela inteira, alinhada à caixa.
+ */
+export function montarGrade(largura: number, altura: number, passo: number, origem: readonly [number, number] = [0, 0]): Grade {
+  const inicio = (o: number) => ((((o + passo / 2) % passo) + passo) % passo);
+  const eixo = (tamanho: number, o: number) => {
+    const posicoes: number[] = [];
+    for (let v = inicio(o); v <= tamanho + 1.5; v += passo) posicoes.push(v);
+    return posicoes;
+  };
+  const xs = largura > 0 ? eixo(largura, origem[0]) : [];
+  const ys = altura > 0 ? eixo(altura, origem[1]) : [];
+  const total = xs.length * ys.length;
   const posicoes = new Float32Array(total * 3);
-  const cores = new Float32Array(total);
   let i = 0;
-  for (let linha = 0; linha < linhas; linha++) {
-    for (let coluna = 0; coluna < colunas; coluna++) {
-      const x = passo / 2 + coluna * passo;
-      const y = passo / 2 + linha * passo;
-      posicoes.set([x, y, 0], i * 3);
-      const distancia = Math.hypot(x - largura / 2, y - altura / 2);
-      cores[i] = distancia <= raioVerde ? COR.verde : distancia <= raioClaro ? COR.claro : COR.longe;
-      i++;
-    }
-  }
-  return { posicoes, cores, total };
+  for (const y of ys) for (const x of xs) posicoes.set([x, y, 0], i++ * 3);
+  return { posicoes, total };
 }
 
 /** "26px" → 26 · "9.5rem" → 152 (os tamanhos da malha vêm das variáveis do CSS, fonte única). */

@@ -1,0 +1,156 @@
+---
+// Mapa de projetos (Z3 do Paper): um ponto por projeto no mês em que começou, ligados em ordem por um tracejado;
+// passar o mouse (ou focar o nome) acende o ponto e abre o resumo. Geometria em src/lib/mapa.ts, calculada da
+// collection no build: um .md novo vira um ponto novo. Posições em ATRIBUTOS de SVG (a regra de segurança não aceita
+// style=""), com a mesma técnica da linha curva: uma lista HTML de verdade, um <li> por projeto.
+// Sem JavaScript tudo aparece e os links funcionam; scripts/mapa.ts cuida da luz do cursor e da chegada.
+import { mesAno, periodo } from '../../lib/datas';
+import { calcularMapa, MAPA } from '../../lib/mapa';
+import type { Projeto } from '../../lib/projetos';
+import Icone from '../Icone.astro';
+import TextoSeta from '../TextoSeta.astro';
+
+interface Props {
+  /** Do mais recente ao mais antigo: é a ordem de leitura e do Tab. */
+  projetos: Projeto[];
+  /** Prefixo dos ids: único por instância na página. */
+  idBase?: string;
+}
+
+const { projetos, idBase = 'mapa' } = Astro.props;
+const mapa = calcularMapa(projetos.map((p) => ({ id: p.id, titulo: p.data.titulo, inicio: p.data.inicio, fim: p.data.fim })));
+const porId = new Map(projetos.map((p) => [p.id, p]));
+const recentesPrimeiro = [...mapa.pontos].reverse();
+// embaixo do nome, o mês em que começou (como no desenho); o período inteiro fica no resumo
+const quando = (p: Projeto) => (p.data.fim ? mesAno(p.data.inicio) : `${mesAno(p.data.inicio)} · em andamento`);
+const quandoCompleto = (p: Projeto) => periodo(p.data.inicio, p.data.fim);
+const CARTAO = { largura: 320, altura: 260 };
+/** O cartão abre ao lado do ponto, para o lado em que há mais espaço, sem passar do pé do mapa. */
+const cartao = (xPct: number, y: number) => ({
+  x: xPct > 60 ? -(CARTAO.largura + 30) : 30,
+  y: Math.min(Math.max(y - 120, 0), MAPA.eixo - CARTAO.altura) - y,
+});
+const ano = mapa.meses[0]?.ano;
+const doisAnos = ano !== mapa.meses.at(-1)?.ano;
+---
+
+{
+  projetos.length > 0 && (
+    <div class="mapa" data-mapa>
+      <div class="mapa__rolagem">
+        <div class="mapa__quadro">
+          <div class="mapa__luz" aria-hidden="true" data-luz>
+            <span class="mapa__luz-fraco" />
+            <span class="mapa__luz-azul" />
+            <span class="mapa__luz-claro" />
+            <span class="mapa__luz-verde" />
+            <span class="mapa__raio" />
+          </div>
+          {/* a largura mínima do desenho (abaixo dela a área rola para o lado) */}
+          <svg class="mapa__reserva" aria-hidden="true" width={mapa.larguraMinima} height={mapa.altura} />
+
+          <svg class="mapa__fundo" aria-hidden="true" height={mapa.altura}>
+            {mapa.meses.map((m) => <line class="mapa__guia" x1={`${m.xPct}%`} x2={`${m.xPct}%`} y1="12" y2={MAPA.eixo - 8} />)}
+            <line class="mapa__eixo" x1={`${mapa.meses[0].xPct}%`} x2="99%" y1={MAPA.eixo} y2={MAPA.eixo} />
+            {mapa.meses.map((m) => (
+              <>
+                <line class="mapa__tique" x1={`${m.xPct}%`} x2={`${m.xPct}%`} y1={MAPA.eixo - 6} y2={MAPA.eixo + 6} />
+                <text class:list={['mapa__mes', m.ultimo && 'mapa__mes--ultimo']} x={`${m.xPct}%`} y={MAPA.eixo + 26} text-anchor="middle">
+                  {doisAnos && (m.rotulo === 'JAN' || m === mapa.meses[0]) ? `${m.rotulo} ${m.ano}` : m.rotulo}
+                </text>
+              </>
+            ))}
+            {!doisAnos && (
+              <text class="mapa__mes" x="1" y={MAPA.eixo + 26}>
+                {ano}
+              </text>
+            )}
+            <g class="mapa__ligacoes">
+              {mapa.pontos.slice(1).map((p, i) => (
+                <line class="mapa__ligacao" x1={`${mapa.pontos[i].xPct}%`} y1={mapa.pontos[i].y} x2={`${p.xPct}%`} y2={p.y} />
+              ))}
+              {mapa.pontos
+                .filter((p) => p.emAndamento)
+                .map((p) => (
+                  <line class="mapa__andamento" x1={`${p.xPct}%`} y1={p.y} x2={`${mapa.meses.at(-1)!.xPct}%`} y2={p.y} />
+                ))}
+            </g>
+          </svg>
+
+          <ol class="mapa__lista" role="list" aria-label="Projetos, do mais recente ao mais antigo">
+            {recentesPrimeiro.map((p) => {
+              const projeto = porId.get(p.id)!;
+              const { titulo, tipo, chamada, destaque, stack } = projeto.data;
+              const caixa = cartao(p.xPct, p.y);
+              const link = `/projetos/${projeto.id}`;
+              return (
+                <li class:list={['mapa__item', p.emAndamento && 'mapa__item--andamento']}>
+                  <svg class="mapa__no" height={mapa.altura}>
+                    <svg x={`${p.xPct}%`} y={p.y} overflow="visible">
+                      <g class="mapa__ponto" data-ponto>
+                        {/* o ponto também abre o projeto (fora do Tab: o caminho do teclado é o nome) */}
+                        <a href={link} tabindex="-1" aria-hidden="true">
+                          <circle class="mapa__alvo" r="34" />
+                          {destaque && <circle class="mapa__destaque" r="14" />}
+                          <circle class="mapa__halo" r="20" />
+                          <circle class="mapa__bola" r="8" />
+                        </a>
+                        <foreignObject class="mapa__fora" x={p.lado === 'direita' ? 20 : -300} y="-22" width="280" height="44" overflow="visible">
+                          <div class:list={['mapa__rotulo', `mapa__rotulo--${p.lado}`]}>
+                            <a class="mapa__nome" href={link} id={`${idBase}-${projeto.id}`}>
+                              <span class="mapa__titulo">
+                                {titulo}
+                                {destaque && <Icone nome="estrela" />}
+                                {destaque && <span class="sr-only">(em destaque)</span>}
+                              </span>
+                              <span class="mapa__quando">
+                                <TextoSeta texto={quando(projeto)} />
+                              </span>
+                            </a>
+                          </div>
+                        </foreignObject>
+                        <foreignObject class="mapa__fora mapa__fora--cartao" data-cartao x={caixa.x} y={caixa.y} width={CARTAO.largura} height={CARTAO.altura} overflow="visible">
+                          <div class="mapa__cartao" aria-hidden="true">
+                            <p class="mapa__cartao-topo">
+                              <span>{projeto.numero}</span>
+                              {destaque && (
+                                <span class="mapa__cartao-destaque">
+                                  <Icone nome="estrela" /> destaque
+                                </span>
+                              )}
+                            </p>
+                            <p class="mapa__cartao-titulo">{titulo}</p>
+                            <p class="mapa__cartao-meta">
+                              <TextoSeta texto={quandoCompleto(projeto)} /> · {tipo}
+                            </p>
+                            {chamada && (
+                              <p class="mapa__cartao-frase">
+                                <TextoSeta texto={chamada} />
+                              </p>
+                            )}
+                            <p class="mapa__cartao-stack">
+                              {stack.slice(0, 3).map((s) => (
+                                <span>{s}</span>
+                              ))}
+                            </p>
+                            <a class="mapa__abrir" href={link} tabindex="-1">
+                              <TextoSeta texto="abrir →" />
+                            </a>
+                          </div>
+                        </foreignObject>
+                      </g>
+                    </svg>
+                  </svg>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  import '../../scripts/mapa';
+</script>

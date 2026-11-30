@@ -20,10 +20,6 @@
   padding-bottom: var(--esp-8); /* respiro entre o conteúdo e a linha do rodapé */
 }
 
-/* a home cuida do próprio espaço (o hero centraliza no meio da tela) */
-.pagina__main:has(> .hero-a2) {
-  padding-bottom: 0;
-}
 
 /* ── Navegação ─────────────────────────────────────────────────────── */
 
@@ -3545,6 +3541,749 @@ button.endpoint:hover {
   }
 }
 
+/* ── Home: "role ↓" e o percurso da A2 aos projetos ─────────────────── */
+
+.acoes {
+  align-items: center;
+}
+
+.dica-rolagem {
+  display: inline-flex;
+  align-items: center;
+  gap: 1ch;
+  min-height: var(--alvo-toque);
+  font-size: var(--texto-nav);
+  color: var(--cor-apagado);
+  text-decoration: none;
+}
+
+.dica-rolagem:hover {
+  color: var(--cor-texto);
+}
+
+.percurso,
+.percurso__palco {
+  display: flex;
+  flex-direction: column;
+}
+
+.percurso__palco {
+  position: relative;
+}
+
+.percurso__trilho {
+  display: none;
+}
+
+.hero-a2 {
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 1024px) {
+  /* a primeira tela é da A2: os projetos começam abaixo dela */
+  .percurso__palco {
+    min-height: calc(100svh - var(--alt-barra, 4.25rem));
+  }
+}
+
+/* Cena de rolagem (computador com mouse; html[data-cena] vem de src/scripts/cena.ts): o palco fica parado enquanto
+   duas telas passam, e ocupa a largura inteira (--sobra e --alt-barra são medidas escritas pelo script). */
+html[data-cena] .percurso__palco {
+  position: sticky;
+  top: var(--alt-barra, 4.25rem);
+  height: calc(100svh - var(--alt-barra, 4.25rem));
+  margin-inline: calc(-1 * var(--sobra, 0px));
+  padding-inline: var(--sobra, 0px);
+  overflow: clip;
+}
+
+html[data-cena] .percurso__trilho {
+  display: block;
+  height: 200svh;
+}
+
+html[data-cena] .pagina:has(.percurso) > .container:first-child {
+  position: sticky;
+  top: 0;
+  z-index: var(--camada-menu);
+  background: var(--cor-fundo);
+  box-shadow: 0 0 0 100vmax var(--cor-fundo);
+  clip-path: inset(0 -100vmax);
+}
+
+.percurso--rolando .hero-a2 {
+  pointer-events: none;
+}
+
+/* com a malha desenhando na tela inteira, o fundo em CSS da caixa sai */
+.percurso--com-malha .hero-a2 .malha {
+  background-image: none;
+}
+
+.percurso--com-malha .hero-a2 .malha::before,
+.percurso--com-malha .hero-a2 .malha::after {
+  content: none;
+}
+
+.barra__digitando:not(:empty) {
+  margin-left: 0.6ch;
+  color: var(--cor-texto);
+}
+
+.cena {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+html[data-cena] .cena {
+  display: block;
+}
+
+.cena__tela,
+.cena__traco {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.cena__traco {
+  overflow: visible;
+}
+
+/* cada peça aparece quando o script a posiciona */
+.cena__traco *,
+.cena__chip,
+.cena__consulta,
+.cena__rodape {
+  visibility: hidden;
+}
+
+.cena__raio {
+  fill: none;
+  stroke: color-mix(in srgb, var(--cor-azul-claro) 35%, transparent);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 7;
+}
+
+.cena__anel {
+  fill: var(--cor-fundo);
+  stroke: var(--cor-texto);
+}
+
+.cena__fora {
+  fill: none;
+  stroke: color-mix(in srgb, var(--cor-texto) 25%, transparent);
+  stroke-width: 1.5;
+}
+
+.cena__miolo {
+  fill: var(--cor-texto);
+}
+
+.cena__ligacao {
+  stroke: color-mix(in srgb, var(--cor-texto) 60%, transparent);
+  stroke-width: 1.5;
+}
+
+.cena__chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--cor-azul);
+  border-radius: var(--raio-botao);
+  background: var(--cor-chip-fundo);
+  font-size: var(--texto-rotulo);
+  line-height: var(--entrelinha-media);
+  color: var(--cor-texto);
+  text-decoration: none;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.cena__chip:hover {
+  border-color: var(--cor-azul-claro);
+  color: var(--cor-texto);
+}
+
+.cena__chip-titulo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--esp-3);
+}
+
+.cena__chip-titulo strong {
+  font-size: 1.125rem;
+  font-weight: var(--peso-display);
+}
+
+.cena__chip-titulo span {
+  color: var(--cor-azul-claro);
+}
+
+.cena__consulta {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 5.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  width: min(47.5rem, 100% - 2rem);
+  margin-inline: auto;
+  padding: var(--esp-4) var(--esp-5);
+  border: var(--borda);
+  border-radius: var(--raio-botao);
+  background: var(--cor-fundo);
+  font-size: var(--texto-rotulo);
+  line-height: var(--entrelinha-media);
+}
+
+.cena__sql {
+  font-size: 1.375rem;
+  font-weight: var(--peso-forte);
+}
+
+.cena__sql span {
+  color: var(--cor-ok);
+}
+
+.cena__colunas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1) var(--esp-5);
+  color: var(--cor-apagado);
+}
+
+.cena__achados {
+  color: var(--cor-azul-claro);
+}
+
+.cena__rodape {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--esp-4) max(var(--sobra, 0px), var(--margem-pagina));
+  border-top: var(--borda);
+  background: var(--cor-fundo);
+  font-size: var(--texto-rotulo);
+  color: var(--cor-apagado);
+}
+
+.cena__estado {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  opacity: 0;
+}
+
+.cena__bolinha {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--raio-ponto);
+  background: var(--cor-azul-claro);
+}
+
+.cena__passo--z2,
+.cena__rodape--mergulho .cena__passo--z1 {
+  display: none;
+}
+
+.cena__rodape--mergulho .cena__passo--z2 {
+  display: block;
+}
+
+.cena__rodape--mergulho .cena__estado {
+  opacity: 1;
+}
+
+/* ── Projetos: filtro e os dois desenhos (mapa a partir de 1024 px, curva abaixo) ── */
+
+.projetos {
+  scroll-margin-top: var(--alt-barra, 0px);
+}
+
+.projetos__mapa,
+.projetos__no-mapa {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .projetos__mapa {
+    display: block;
+  }
+
+  /* cabeçalho compacto (como no Z3): o mapa inteiro, com o eixo dos meses, cabe numa tela de 900 px */
+  .projetos .cabeca-pagina.cabeca-pagina--lista {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--esp-2) var(--esp-5);
+    padding-block: var(--esp-4) 0;
+  }
+
+  .projetos .cabeca-pagina--lista .linha-resumo,
+  .projetos .cabeca-pagina--lista .cabeca-pagina__linha {
+    grid-column: 1;
+  }
+
+  .projetos .cabeca-pagina__linha {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--esp-2);
+  }
+
+  .projetos .titulo-pagina {
+    font-size: 4rem;
+  }
+
+  .projetos .cabeca-pagina__lead {
+    max-width: 34rem;
+    font-size: var(--texto-nav);
+  }
+
+  .projetos .filtro-ano {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .projetos__no-mapa {
+    display: inline;
+  }
+
+  .projetos__curva,
+  .projetos__na-curva {
+    display: none;
+  }
+}
+
+.filtro-ano {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.filtro-ano__rotulo {
+  margin-right: var(--esp-1);
+  font-size: var(--texto-rotulo);
+  color: var(--cor-apagado);
+}
+
+.filtro-ano__opcao {
+  min-height: var(--alvo-toque);
+  padding: 0 var(--esp-4);
+  border: var(--borda);
+  border-radius: var(--raio-pilula);
+  background: transparent;
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: var(--texto-nav);
+  cursor: pointer;
+}
+
+.filtro-ano__opcao[aria-pressed='true'] {
+  border-color: var(--cor-azul-claro);
+  background: var(--cor-painel);
+  color: var(--cor-azul-claro);
+}
+
+/* ── Mapa de projetos (Z3) ─────────────────────────────────────────── */
+/* Posições em atributos de SVG (a CSP não aceita style=""); o script só escreve o centro da luz (--mx, --my). */
+
+.mapa__rolagem {
+  overflow-x: auto;
+  overflow-y: clip;
+  overscroll-behavior-x: contain;
+}
+
+.mapa__quadro {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr);
+}
+
+.mapa__quadro > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.mapa__reserva {
+  visibility: hidden;
+  max-width: none;
+}
+
+.mapa__fundo {
+  position: relative;
+  width: 100%;
+  max-width: none;
+}
+
+/* a grade de pontos e, em volta do cursor, as mesmas cores do raio de proximidade */
+.mapa__luz {
+  --mx: -999px;
+  --my: -999px;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(var(--cor-linha) 1.6px, transparent 2px) 0 0 / 30px 30px;
+  pointer-events: none;
+}
+
+.mapa__luz > span:not(.mapa__raio) {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--cor-da-luz) var(--tamanho), transparent calc(var(--tamanho) + 0.4px));
+  background-size: 30px 30px;
+  opacity: 0;
+  -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), #000 var(--ate), transparent calc(var(--ate) + 1px));
+  mask-image: radial-gradient(circle at var(--mx) var(--my), #000 var(--ate), transparent calc(var(--ate) + 1px));
+}
+
+.mapa__luz-fraco {
+  --cor-da-luz: var(--cor-prox-fraco);
+  --tamanho: 2.4px;
+  --ate: 168px;
+}
+
+.mapa__luz-azul {
+  --cor-da-luz: var(--cor-azul);
+  --tamanho: 2.9px;
+  --ate: 126px;
+}
+
+.mapa__luz-claro {
+  --cor-da-luz: var(--cor-azul-claro);
+  --tamanho: 3.4px;
+  --ate: 84px;
+}
+
+.mapa__luz-verde {
+  --cor-da-luz: var(--cor-verde);
+  --tamanho: 4px;
+  --ate: 48px;
+}
+
+.mapa__raio {
+  position: absolute;
+  left: -210px;
+  top: -210px;
+  width: 420px;
+  height: 420px;
+  border: 1.5px dashed color-mix(in srgb, var(--cor-azul-claro) 30%, transparent);
+  border-radius: var(--raio-ponto);
+  opacity: 0;
+  translate: var(--mx) var(--my);
+}
+
+.mapa--cursor .mapa__luz > span {
+  opacity: 1;
+}
+
+.mapa__guia {
+  stroke: color-mix(in srgb, var(--cor-linha) 70%, transparent);
+  stroke-dasharray: 3 6;
+}
+
+.mapa__eixo {
+  stroke: var(--cor-linha);
+}
+
+.mapa__tique {
+  stroke: var(--cor-apagado);
+  stroke-width: 1.5;
+}
+
+.mapa__mes {
+  fill: var(--cor-apagado);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  letter-spacing: var(--tracking-rotulo);
+}
+
+.mapa__mes--ultimo {
+  fill: var(--cor-azul-claro);
+}
+
+.mapa__ligacao {
+  stroke: color-mix(in srgb, var(--cor-azul-claro) 42%, transparent);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+}
+
+.mapa__andamento {
+  stroke: var(--cor-verde);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.mapa__lista {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mapa__item {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mapa__item:hover,
+.mapa__item:focus-within {
+  z-index: 2;
+}
+
+.mapa__no {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  overflow: visible;
+}
+
+.mapa__alvo {
+  fill: transparent;
+  pointer-events: all;
+  cursor: pointer;
+}
+
+.mapa__bola {
+  fill: var(--cor-azul);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    fill var(--dur-media) var(--ease-padrao),
+    transform var(--dur-media) var(--ease-padrao);
+}
+
+.mapa__item--andamento .mapa__bola {
+  fill: var(--cor-verde);
+}
+
+.mapa__destaque {
+  fill: none;
+  stroke: color-mix(in srgb, var(--cor-ambar) 70%, transparent);
+  stroke-width: 1.5;
+}
+
+.mapa__halo {
+  fill: none;
+  stroke: var(--cor-verde);
+  stroke-width: 1.5;
+  opacity: 0;
+  transition: opacity var(--dur-media) var(--ease-padrao);
+}
+
+.mapa__item:is(:hover, :focus-within) .mapa__bola {
+  fill: var(--cor-verde);
+  transform: scale(1.4);
+}
+
+.mapa__item:is(:hover, :focus-within) .mapa__halo {
+  opacity: 0.6;
+}
+
+.mapa__fora {
+  pointer-events: none;
+}
+
+.mapa__rotulo {
+  display: flex;
+  align-items: center;
+  height: 44px;
+}
+
+.mapa__rotulo--esquerda {
+  justify-content: flex-end;
+}
+
+.mapa__nome {
+  display: flex;
+  flex-direction: column;
+  padding: 0.1875rem var(--esp-2);
+  border-radius: var(--raio-1);
+  background: var(--cor-fundo);
+  line-height: var(--entrelinha-media);
+  text-decoration: none;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.mapa__titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.4ch;
+  font-size: var(--texto-nav);
+  font-weight: var(--peso-forte);
+  color: var(--cor-texto);
+}
+
+.mapa__quando {
+  font-size: var(--texto-rotulo);
+  color: var(--cor-apagado);
+}
+
+.mapa__item--andamento .mapa__quando {
+  color: var(--cor-verde);
+}
+
+.mapa__item:is(:hover, :focus-within) .mapa__titulo {
+  color: var(--cor-azul-claro);
+}
+
+/* resumo do ponto: abre ao lado, encostado na área do ponto (o mouse passa de um para o outro sem sair) */
+.mapa__cartao {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-2);
+  padding: var(--esp-4);
+  border: 1px solid var(--cor-azul);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-painel);
+  line-height: var(--entrelinha-media);
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 0.375rem;
+  transition:
+    opacity var(--dur-media) var(--ease-padrao),
+    translate var(--dur-media) var(--ease-padrao),
+    visibility 0s var(--dur-media);
+}
+
+.mapa__item:is(:hover, :focus-within) .mapa__cartao {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.mapa__cartao-topo {
+  display: flex;
+  justify-content: space-between;
+  align-self: stretch;
+  font-size: var(--texto-rotulo);
+  color: var(--cor-azul-claro);
+}
+
+.mapa__cartao-destaque {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5ch;
+  color: var(--cor-ambar);
+}
+
+.mapa__cartao-titulo {
+  font-size: 1.0625rem;
+  font-weight: var(--peso-display);
+}
+
+.mapa__cartao-meta {
+  font-size: var(--texto-rotulo);
+  color: var(--cor-apagado);
+}
+
+.mapa__cartao-frase {
+  font-size: var(--texto-nav);
+}
+
+.mapa__cartao-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  font-size: var(--texto-rotulo);
+}
+
+.mapa__cartao-stack span {
+  padding: var(--esp-1) var(--esp-2);
+  border: var(--borda);
+  border-radius: var(--raio-1);
+}
+
+.mapa__abrir {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5ch;
+  min-height: 2.25rem;
+  padding: 0 var(--esp-4);
+  border-radius: var(--raio-botao);
+  background: var(--cor-botao-fundo);
+  color: var(--cor-botao-texto);
+  font-size: var(--texto-nav);
+  font-weight: var(--peso-medio);
+  text-decoration: none;
+}
+
+.mapa__abrir:hover,
+.mapa__cartao:hover .mapa__abrir {
+  background: var(--cor-botao-fundo-hover);
+  color: var(--cor-botao-texto);
+}
+
+/* o resumo inteiro é clicável (ele pode cobrir o nome) */
+.mapa__abrir::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--raio-cartao);
+}
+
+/* com o mouse em um ponto, o resumo aberto pelo teclado em outro sai da frente */
+.mapa__lista:has(.mapa__item:hover) .mapa__item:not(:hover) .mapa__cartao {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* chegada: os pontos esperam fora de cena até o mapa aparecer na tela (scripts/mapa.ts) */
+.mapa--espera .mapa__ponto,
+.mapa--espera .mapa__ligacoes {
+  opacity: 0;
+}
+
+/* linha curva se desenhando no celular (scripts/curva-desenho.ts) */
+.curva--desenhando .no-v {
+  opacity: 0;
+  transition: opacity 600ms var(--ease-padrao);
+}
+
+.curva--desenhando .no-v--desenhada,
+.curva--desenhando .no-v:focus-within {
+  opacity: 1;
+}
+
+/* Até o script chegar, o desenho que vai ser animado espera; se ele não chegar, aparece sozinho em 2,5 s */
+@keyframes projetos-trava {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+  .mapa:not([data-pronta]) .mapa__lista {
+    animation: projetos-trava 1ms linear 2.5s both;
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 1023px) {
+  [data-projetos] .curva:not([data-pronta]) .curva__quadro-vertical {
+    animation: projetos-trava 1ms linear 2.5s both;
+  }
+}
+
 /* ── Cursor personalizado ──────────────────────────────────────────── */
 /* Os dois elementos ficam no layout (Base.astro); src/scripts/cursor.ts os move e só liga com mouse (pointer: fine).
    Com "reduzir movimento" o cursor continua, mas o anel cola no ponto e nada anima. Sem JavaScript, ficam invisíveis. */
@@ -3659,6 +4398,31 @@ html.cursor-ativo * {
 ::view-transition-new(barra) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+/* clique num projeto: a tela aproxima o ponto escolhido e a página dele chega (scripts/projetos.ts marca o <html>) */
+@keyframes zoom-sai {
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes zoom-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+html[data-zoom]::view-transition-old(conteudo) {
+  animation: zoom-sai var(--dur-lenta) var(--ease-padrao) both;
+  transform-origin: var(--zx, 50%) var(--zy, 50%);
+}
+
+html[data-zoom]::view-transition-new(conteudo) {
+  animation: zoom-entra var(--dur-lenta) var(--ease-saida) both;
+  transform-origin: 50% 20%;
 }
 
 @media (prefers-reduced-motion: reduce) {
