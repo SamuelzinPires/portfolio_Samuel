@@ -48,10 +48,16 @@ const fios = canais.map((c, i) => ({ c, i })).reverse();
       <div class="canal canal--ativo" data-cartao>
         <span class="canal__nome">e-mail</span>
         <span class="canal__endereco"><EmailTexto /></span>
-        <div class="canal__acoes">
-          <LinkEmail class="botao botao--primario">
-            escrever<span class="sr-only"> e-mail para Samuel</span><Icone nome="seta" />
+        {/* três caminhos para escrever: o mailto sozinho não funciona em computador sem programa de e-mail */}
+        <div class="canal__acoes" role="group" aria-label="Escrever e-mail para Samuel">
+          <span class="canal__escrever">escrever por</span>
+          <LinkEmail via="gmail" class="botao canal__via canal__via--gmail">
+            Gmail<Icone nome="externo" /><span class="sr-only">(abre em nova aba)</span>
           </LinkEmail>
+          <LinkEmail via="outlook" class="botao canal__via">
+            Outlook<Icone nome="externo" /><span class="sr-only">(abre em nova aba)</span>
+          </LinkEmail>
+          <LinkEmail class="botao canal__via canal__via--app">app de e-mail</LinkEmail>
           <button type="button" class="botao botao--secundario canal__copiar" data-copiar hidden>copiar</button>
         </div>
         <span class="sr-only" role="status" data-copiar-status></span>

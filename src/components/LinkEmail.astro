@@ -1,17 +1,26 @@
 ---
 // Link de e-mail com o endereço escrito em entidades HTML (&#115;&#97;…).
-// O navegador decodifica e o `mailto:` funciona igual, sem JavaScript; mas o endereço
+// O navegador decodifica e o link funciona igual, sem JavaScript; mas o endereço
 // não aparece literal no HTML, o que atrapalha robôs simples que coletam e-mail para spam.
 // (Não é criptografia: só reduz o spam. O e-mail continua público de propósito.)
+// `via`: "app" é o mailto (abre o programa de e-mail do aparelho; num computador sem programa configurado o navegador
+// só pergunta o que abrir ou mostra uma página em branco). "gmail" e "outlook" abrem a tela de escrever no site deles.
 import { site } from '../data/site';
 import { entidades } from '../lib/entidades';
 
 interface Props {
   class?: string;
+  via?: 'app' | 'gmail' | 'outlook';
 }
 
-const { class: classe = '' } = Astro.props;
-const abre = `<a href="${entidades(`mailto:${site.email}`)}"${classe ? ` class="${classe}"` : ''}>`;
+const { class: classe = '', via = 'app' } = Astro.props;
+const destinos = {
+  app: `mailto:${site.email}`,
+  gmail: `https://mail.google.com/mail/?view=cm&fs=1&to=${site.email}`,
+  outlook: `https://outlook.live.com/mail/0/deeplink/compose?to=${site.email}`,
+};
+const novaAba = via === 'app' ? '' : ' target="_blank" rel="noopener noreferrer"';
+const abre = `<a href="${entidades(destinos[via])}"${classe ? ` class="${classe}"` : ''}${novaAba}>`;
 ---
 
 <Fragment set:html={abre} /><slot><Fragment set:html={entidades(site.email)} /></slot><Fragment set:html="</a>" />

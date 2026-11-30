@@ -1144,9 +1144,56 @@ a.canal:hover,
 
 .canal__acoes {
   display: flex;
-  flex-wrap: wrap; /* em 320 px "escrever" e "copiar" não cabem lado a lado: o segundo desce */
+  flex-wrap: wrap; /* os botões descem de linha quando não cabem lado a lado */
   gap: var(--esp-2);
   padding-top: var(--esp-2);
+}
+
+.canal__escrever {
+  flex-basis: 100%;
+  order: -2;
+  font-size: var(--texto-rotulo);
+  color: var(--cor-apagado);
+}
+
+.canal__via {
+  border-color: var(--cor-linha);
+  color: var(--cor-texto);
+}
+
+.canal__via:hover {
+  border-color: var(--cor-azul-claro);
+  color: var(--cor-texto);
+}
+
+/* o botão em destaque é o que costuma funcionar no aparelho: com mouse, o Gmail na web; no toque, o app */
+.canal__via--gmail {
+  border-color: transparent;
+  background: var(--cor-botao-fundo);
+  color: var(--cor-botao-texto);
+}
+
+.canal__via--gmail:hover {
+  border-color: transparent;
+  background: var(--cor-botao-fundo-hover);
+  color: var(--cor-botao-texto);
+}
+
+@media (pointer: coarse) {
+  .canal__via--gmail,
+  .canal__via--gmail:hover {
+    border-color: var(--cor-linha);
+    background: transparent;
+    color: var(--cor-texto);
+  }
+
+  .canal__via--app,
+  .canal__via--app:hover {
+    order: -1;
+    border-color: transparent;
+    background: var(--cor-botao-fundo);
+    color: var(--cor-botao-texto);
+  }
 }
 
 /* ── Certificações por ano (C3) ────────────────────────────────────── */
