@@ -8,9 +8,13 @@ import { ampliacao, entreTelas, etapa, limitar, LIMITES_Z1, LIMITES_Z2, misturar
 import { emPx, meioDaGrade } from '../lib/malha';
 import { rolarPara } from './lenis';
 import type { Malha, Vista } from './malha-cena';
+import { qualidadeGuardada } from './qualidade';
 import { adicionar, remover } from './ticker';
 
-const condicao = matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+// a mesma condição do CSS (componentes.css, "altura da cena"): abaixo de 590 px de altura a primeira tela não caberia
+const condicao = matchMedia(
+  '(min-width: 1024px) and (min-height: 590px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+);
 const economiaDeDados = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
 const RAIOS_A2 = [1.3, 1.7, 1.7, 1.8, 2.2];
 const PROMPT = 'cd projetos/';
@@ -138,11 +142,12 @@ function montar(percurso: HTMLElement): Cena | null {
   let pintado = '';
   function pintar(forcar = false) {
     s = posicao();
+    if (!forcar && s >= 2.2 && pintado.startsWith('2.2000:')) return false; // já passou da cena: nada a pintar
     const destino = alvo ?? focoEm(s);
     segue ??= destino;
     segue = [segue[0] + (destino[0] - segue[0]) * 0.12, segue[1] + (destino[1] - segue[1]) * 0.12];
     const chave = `${s.toFixed(4)}:${segue[0].toFixed(1)}:${segue[1].toFixed(1)}`;
-    if (!forcar && chave === pintado) return;
+    if (!forcar && chave === pintado) return false; // nada mudou
     const rolou = forcar || !pintado.startsWith(`${s.toFixed(4)}:`);
     pintado = chave;
 
@@ -185,9 +190,23 @@ function montar(percurso: HTMLElement): Cena | null {
 
     if (digitando) digitando.textContent = PROMPT.slice(0, Math.round(mergulho * (1 - trecho(s, 1.9, 2)) * PROMPT.length));
     if (rolou) malha?.redesenhar();
+    return true;
   }
 
-  const quadro = () => pintar();
+  // o laço só fica ligado enquanto há o que mover (a rolagem, ou o círculo alcançando o cursor)
+  let ligado = false;
+  const quadro = () => {
+    if (pintar()) return;
+    ligado = false;
+    remover(quadro);
+  };
+  const acordar = () => {
+    if (ligado) return;
+    ligado = true;
+    adicionar(quadro);
+  };
+  for (const tipo of ['scroll', 'pointermove', 'resize']) window.addEventListener(tipo, acordar, { signal: controle.signal, passive: true });
+  document.documentElement.addEventListener('mouseleave', acordar, opcoes);
 
   // teclado: o foco nunca fica num texto que a cena escondeu
   hero.addEventListener('focusin', () => s > 0.12 && rolarPara(0, 0.6), opcoes);
@@ -211,7 +230,7 @@ function montar(percurso: HTMLElement): Cena | null {
   window.addEventListener('resize', () => (medir(), pintar(true)), opcoes);
   medir();
   pintar(true);
-  adicionar(quadro);
+  acordar();
 
   return {
     vista,
@@ -227,11 +246,26 @@ function montar(percurso: HTMLElement): Cena | null {
   };
 }
 
+/** Este aparelho vai ter a cena nesta página? */
+const temCena = () =>
+  Boolean(document.querySelector('[data-percurso]')) &&
+  condicao.matches &&
+  !semWebGL &&
+  !economiaDeDados() &&
+  qualidadeGuardada() !== 'estatica' &&
+  'WebGL2RenderingContext' in window;
+
+/** O CSS já reserva a altura da cena pelas condições da tela; "data-sem-cena" a tira quando o script sabe que não há. */
+function marcar(cabe: boolean) {
+  document.documentElement.toggleAttribute('data-cena', cabe);
+  document.documentElement.toggleAttribute('data-sem-cena', !cabe);
+}
+
 /** Liga ou desliga a cena conforme o aparelho e a página (também quando a janela muda de tamanho). */
 function conferir() {
   const percurso = document.querySelector<HTMLElement>('[data-percurso]');
-  const cabe = Boolean(percurso) && condicao.matches && !semWebGL && !economiaDeDados() && 'WebGL2RenderingContext' in window;
-  document.documentElement.toggleAttribute('data-cena', cabe);
+  const cabe = temCena();
+  marcar(cabe);
   if (cabe && !atual) atual = montar(percurso!);
   else if (!cabe && atual) {
     atual.desligar();
@@ -240,9 +274,7 @@ function conferir() {
 }
 
 // a altura extra da cena precisa existir antes de a navegação devolver a posição da rolagem
-document.addEventListener('astro:after-swap', () =>
-  document.documentElement.toggleAttribute('data-cena', Boolean(document.querySelector('[data-percurso]')) && condicao.matches && !semWebGL && !economiaDeDados()),
-);
+document.addEventListener('astro:after-swap', () => marcar(temCena()));
 document.addEventListener('astro:before-swap', () => {
   atual?.desligar();
   atual = null;

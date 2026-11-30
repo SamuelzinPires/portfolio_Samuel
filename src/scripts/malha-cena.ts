@@ -7,6 +7,7 @@
 // Este arquivo (com o Three.js) só é baixado pelo carregador, src/scripts/malha.ts.
 import { BufferAttribute, BufferGeometry, Camera, Points, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderer } from 'three';
 import { corHex, emPx, meioDaGrade, montarGrade, passoDaGrade, TETO, type Nivel } from '../lib/malha';
+import { guardarQualidade, qualidadeGuardada } from './qualidade';
 import { adicionar, remover } from './ticker';
 
 const PASSO_MS = 1000 / 60; // a mola anda em passos fixos: 60 Hz e 120 Hz dão o mesmo movimento
@@ -194,7 +195,7 @@ export function criarMalha(
   const cena = new Scene().add(pontos);
   const camera = new Camera();
 
-  let nivel: Nivel = comMouse ? 'completa' : 'leve';
+  let nivel: Nivel = comMouse && qualidadeGuardada() === 'completa' ? 'completa' : 'leve';
   let montada = '';
   let destruida = false;
   let pronta = false; // o shader já foi compilado
@@ -304,9 +305,13 @@ export function criarMalha(
     if (media <= QUADRO_LENTO_MS) return;
     if (nivel === 'completa') {
       nivel = 'leve';
+      guardarQualidade(nivel);
       descartar = 10;
       montar();
-    } else destruir();
+    } else {
+      guardarQualidade('estatica');
+      destruir();
+    }
   }
 
   function quadro(tempo: number, delta: number) {

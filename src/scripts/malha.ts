@@ -4,6 +4,7 @@
 // paga o custo de ligar a placa de vídeo (no celular simulado do Lighthouse, mais de 1 s de página travada).
 // Sem uso: movimento reduzido, economia de dados ou sem WebGL → fica o fundo de pontos em CSS.
 import { usarMalha, vistaDaCena } from './cena';
+import { qualidadeGuardada } from './qualidade';
 
 let desfazer: (() => void) | null = null;
 let pedido: AbortController | null = null; // o carregamento em andamento: trocar de página cancela
@@ -52,6 +53,7 @@ const momentoLivre = () =>
 async function ligar() {
   const caixa = document.querySelector<HTMLElement>('[data-malha]');
   if (!caixa || desfazer || movimentoReduzido.matches || economiaDeDados() || !('WebGL2RenderingContext' in window)) return;
+  if (qualidadeGuardada() === 'estatica') return; // já se mostrou lenta nesta visita: nem baixa o Three
   pedido?.abort();
   const este = (pedido = new AbortController());
   const { signal } = este;

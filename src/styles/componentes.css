@@ -3583,7 +3583,7 @@ button.endpoint:hover {
 @media (min-width: 1024px) {
   /* a primeira tela é da A2: os projetos começam abaixo dela */
   .percurso__palco {
-    min-height: calc(100svh - var(--alt-barra, 4.25rem));
+    min-height: calc(100svh - var(--alt-barra, 4.75rem));
   }
 }
 
@@ -3591,16 +3591,36 @@ button.endpoint:hover {
    duas telas passam, e ocupa a largura inteira (--sobra e --alt-barra são medidas escritas pelo script). */
 html[data-cena] .percurso__palco {
   position: sticky;
-  top: var(--alt-barra, 4.25rem);
-  height: calc(100svh - var(--alt-barra, 4.25rem));
+  top: var(--alt-barra, 4.75rem);
+  height: calc(100svh - var(--alt-barra, 4.75rem));
   margin-inline: calc(-1 * var(--sobra, 0px));
   padding-inline: var(--sobra, 0px);
   overflow: clip;
 }
 
+/* altura da cena: o CSS a reserva antes de qualquer script, para que recarregar a página ou abrir /#projetos caia
+   no lugar certo. Mesma condição de src/scripts/cena.ts. Sem JavaScript, ou sem a cena ("data-sem-cena"), não existe */
 html[data-cena] .percurso__trilho {
   display: block;
   height: 200svh;
+}
+
+@media (scripting: enabled) and (min-width: 1024px) and (min-height: 590px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-sem-cena]) .pagina:not(.abertura__replica) .percurso__trilho {
+    display: block;
+    height: 200svh;
+  }
+
+  /* trava: se o script da cena não chegar (bloqueado ou com erro), o vão some sozinho */
+  html:not([data-sem-cena], [data-cena]) .percurso__trilho {
+    animation: percurso-trava 1ms linear 4s forwards;
+  }
+}
+
+@keyframes percurso-trava {
+  to {
+    height: 0;
+  }
 }
 
 html[data-cena] .pagina:has(.percurso) > .container:first-child {
