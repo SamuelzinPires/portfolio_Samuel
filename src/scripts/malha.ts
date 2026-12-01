@@ -54,6 +54,7 @@ async function ligar() {
   const caixa = document.querySelector<HTMLElement>('[data-malha]');
   if (!caixa || desfazer || movimentoReduzido.matches || economiaDeDados() || !('WebGL2RenderingContext' in window)) return;
   if (qualidadeGuardada() === 'estatica') return; // já se mostrou lenta nesta visita: nem baixa o Three
+  if (!caixa.getClientRects().length) return; // abaixo de 1024 px a home não tem malha (CSS): nem baixa o Three
   pedido?.abort();
   const este = (pedido = new AbortController());
   const { signal } = este;
@@ -95,3 +96,8 @@ function desligar() {
 document.addEventListener('astro:page-load', ligar);
 document.addEventListener('astro:before-swap', desligar);
 movimentoReduzido.addEventListener('change', () => (movimentoReduzido.matches ? desligar() : ligar()));
+// girar o tablet ou redimensionar a janela: a malha aparece e some nesta largura
+matchMedia('(min-width: 1024px)').addEventListener('change', () => {
+  desligar();
+  ligar();
+});

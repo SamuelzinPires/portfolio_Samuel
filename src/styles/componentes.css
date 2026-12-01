@@ -3221,7 +3221,7 @@ button.endpoint:hover {
 
 .abertura__nuvem {
   transform-box: view-box;
-  transform-origin: 50% 82%; /* celular: a malha fica embaixo */
+  transform-origin: 50% 42%; /* celular: os pontos se juntam no meio do texto (não há malha) */
   animation: abertura-nuvem var(--dur-a1-organizar) var(--ease-organizar) var(--t1) forwards;
 }
 
@@ -3667,6 +3667,15 @@ html[data-cena] .percurso__trilho {
 @keyframes percurso-trava {
   to {
     height: 0;
+  }
+}
+
+/* celular e tablet: a primeira tela da home termina no "role ↓", sem a malha de pontos embaixo (pedido do Samuel,
+   30/11). Vale também para a réplica dentro da abertura */
+@media (max-width: 1023px) {
+  .percurso .hero-a2 .malha,
+  .percurso .abertura__area {
+    display: none;
   }
 }
 
