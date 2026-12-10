@@ -4,7 +4,25 @@
 // cima; os pontos são da malha (src/scripts/malha-cena.ts), que pede a vista daqui.
 // Celular, movimento reduzido, economia de dados, sem WebGL ou sem JavaScript: sem cena, a página rola normalmente.
 // Posições e opacidades são escritas em el.style / atributos de SVG: a regra de segurança só barra style="" no HTML.
+// O grafo de dados da A2 (src/components/Grafo.astro, contas em src/lib/grafo.ts) também é função da rolagem: os nós
+// ficam em cruzamentos da grade, viram os pontos do Z1 e, no mergulho, chegam ao nó "projetos" um a um.
 import { ampliacao, entreTelas, etapa, limitar, LIMITES_Z1, LIMITES_Z2, misturar, RAIOS_Z1, RAIOS_Z2, trecho } from '../lib/cena';
+import {
+  brilhoDoNo,
+  chegada,
+  espera,
+  FOLGA_ROTULO,
+  layoutGrafo,
+  posicaoNaTela,
+  pulsoCentral,
+  RAIO_NO,
+  registrosChegados,
+  reuniao,
+  repulsao,
+  trajeto,
+  ROTULO_CENTRO,
+  visibilidadeDasLinhas,
+} from '../lib/grafo';
 import { emPx, meioDaGrade } from '../lib/malha';
 import { rolarPara } from './lenis';
 import type { Malha, Vista } from './malha-cena';
@@ -58,6 +76,23 @@ function montar(percurso: HTMLElement): Cena | null {
   const controle = new AbortController();
   const opcoes = { signal: controle.signal };
 
+  // grafo de dados: os nós (links), as linhas e o nome do centro; as posições vêm de medir()
+  const raizGrafo = pecas.grafo as unknown as SVGSVGElement | undefined;
+  const nosEl = raizGrafo ? [...raizGrafo.querySelectorAll<SVGAElement>('[data-no]')] : [];
+  const textoMais = raizGrafo?.dataset.mais ?? '';
+  const nProjetos = nosEl.length - (textoMais ? 1 : 0);
+  const resto = textoMais ? Number(textoMais.match(/\d+/)?.[0] ?? 0) : 0;
+  const pontos = nosEl.map((e) => ({ circulo: e.querySelector('circle')!, nome: e.querySelector('text')! }));
+  const linhas = raizGrafo
+    ? [...raizGrafo.querySelectorAll<SVGLineElement>('line')].map((el) => ({ el, de: Number(el.dataset.de), para: Number(el.dataset.para) }))
+    : [];
+  const achados = pecas.achados as HTMLElement | undefined;
+  const textoAchados = achados?.textContent ?? '';
+  let base: [number, number][] = []; // centro de cada nó na A2, em px do palco
+  let esperas: { x: number; y: number }[] = []; // onde cada nó espera em volta do ponto "projetos" (relativo a ele)
+  let lados: ('esq' | 'dir')[] = [];
+  const desvios: [number, number][] = nosEl.map(() => [0, 0]); // o quanto o mouse afastou cada nó (com mola)
+
   // medidas da A2 em relação ao palco, sem os deslocamentos da própria cena
   let m = { largura: 0, altura: 0, barra: 0, passo: 26, claro: 152, verde: 72, caixa: [0, 0, 0, 0] };
   const medir = () => {
@@ -76,8 +111,25 @@ function montar(percurso: HTMLElement): Cena | null {
       passo: ler('--malha-passo') || 26,
       claro: ler('--malha-raio-azul'),
       verde: ler('--malha-raio-verde'),
-      caixa: [caixa.offsetLeft, caixa.offsetTop, caixa.offsetWidth, caixa.offsetHeight],
+      // a caixa mede-se a partir do .hero-a2, que por sua vez começa depois da margem da página: soma os dois
+      caixa: [hero.offsetLeft + caixa.offsetLeft, hero.offsetTop + caixa.offsetTop, caixa.offsetWidth, caixa.offsetHeight],
     };
+    if (raizGrafo) {
+      const [x, y, w, h] = m.caixa;
+      const lay = layoutGrafo(
+        pontos.slice(0, nProjetos).map((_, i) => nosEl[i].dataset.nome ?? ''),
+        Boolean(textoMais),
+        textoMais,
+        { largura: w, altura: h, passo: m.passo },
+      );
+      const todos = [...lay.nos, ...(lay.mais ? [lay.mais] : [])];
+      // onde os pontos esperam em volta do ponto "projetos" (o foco com a malha aberta), acima da caixa do SELECT
+      const fim = focoEm(1);
+      esperas = espera(nosEl.length, { largura: m.largura, centroX: fim[0], centroY: fim[1], topoConsulta: (pecas.consulta as HTMLElement).offsetTop });
+      base = todos.map((p) => [x + p.x, y + p.y]);
+      lados = todos.map((p) => p.lado);
+      pontos.forEach((p, i) => p.nome.setAttribute('text-anchor', lados[i] === 'dir' ? 'start' : 'end'));
+    }
   };
 
   let s = 0;
@@ -101,11 +153,12 @@ function montar(percurso: HTMLElement): Cena | null {
       origem: [x, y],
       foco: focoEm(s),
       zoom: ampliacao(s, m.passo),
-      limites: entreTelas([m.verde, m.claro, 0, 0], LIMITES_Z1, LIMITES_Z2, s),
+      // com o grafo, a A2 não acende pontos em volta do centro nem do cursor: a grade é só fundo
+      limites: entreTelas(raizGrafo ? [0, 0, 0, 0] : [m.verde, m.claro, 0, 0], LIMITES_Z1, LIMITES_Z2, s),
       raios: entreTelas(RAIOS_A2, RAIOS_Z1, RAIOS_Z2, s),
       recorte: [misturar(x, 0, abrir) - 2, misturar(y, 0, abrir) - 2, misturar(x + w, m.largura, abrir) + 2, misturar(y + h, m.altura, abrir) + 2],
       opacidade: 1 - sumir,
-      alcance: misturar(Math.max(90, m.claro * 0.85), LIMITES_Z1[3], abrir) * (1 - mergulho),
+      alcance: misturar(Math.max(90, m.claro * 0.85), LIMITES_Z1[3], abrir) * (1 - mergulho) * (raizGrafo ? abrir : 1),
       // na A2 como antes; no Z1 os degraus do cursor são os do desenho (o de fora em azul apagado)
       doCursor: CURSOR_A2.map((v, i) => misturar(v, CURSOR_Z1[i], abrir)),
       cresce: misturar(1.8, 0.6, abrir),
@@ -144,9 +197,24 @@ function montar(percurso: HTMLElement): Cena | null {
     s = posicao();
     if (!forcar && s >= 2.2 && pintado.startsWith('2.2000:')) return false; // já passou da cena: nada a pintar
     const destino = alvo ?? focoEm(s);
+
+    // o mouse afasta os nós com mola, só na A2 (some junto com o grafo)
+    let movimento = 0;
+    if (base.length) {
+      const peso = 1 - etapa(s).abrir;
+      base.forEach((b, i) => {
+        const [tx, ty] = alvo && peso > 0.01 ? repulsao(b, alvo) : [0, 0];
+        const d = desvios[i];
+        for (const k of [0, 1] as const) {
+          const alvoK = (k ? ty : tx) * peso;
+          d[k] = Math.abs(alvoK - d[k]) < 0.02 ? alvoK : d[k] + (alvoK - d[k]) * 0.18;
+        }
+        movimento += Math.abs(d[0]) + Math.abs(d[1]);
+      });
+    }
     segue ??= destino;
     segue = [segue[0] + (destino[0] - segue[0]) * 0.12, segue[1] + (destino[1] - segue[1]) * 0.12];
-    const chave = `${s.toFixed(4)}:${segue[0].toFixed(1)}:${segue[1].toFixed(1)}`;
+    const chave = `${s.toFixed(4)}:${segue[0].toFixed(1)}:${segue[1].toFixed(1)}:${movimento.toFixed(2)}`;
     if (!forcar && chave === pintado) return false; // nada mudou
     const rolou = forcar || !pintado.startsWith(`${s.toFixed(4)}:`);
     pintado = chave;
@@ -162,12 +230,60 @@ function montar(percurso: HTMLElement): Cena | null {
 
     // anel do ponto "projetos" (na A2, só quando a malha já está desenhando)
     const anel = (temMalha ? 1 : trecho(s, 0, 0.15)) * (1 - sumir);
-    atributos(pecas.anel, { cx: foco[0], cy: foco[1], r: misturar(misturar(13, 16, abrir), 46, mergulho), 'stroke-width': misturar(misturar(1.4, 1.8, abrir), 2.5, mergulho) });
-    atributos(pecas.miolo, { cx: foco[0], cy: foco[1], r: misturar(misturar(2.6, 3, abrir), 7, mergulho) });
+    // cada projeto que chega faz o nó central pulsar
+    const pulso = raizGrafo ? pulsoCentral(s, nosEl.length) : 0;
+    atributos(pecas.anel, { cx: foco[0], cy: foco[1], r: misturar(misturar(13, 16, abrir), 46, mergulho) + pulso * 5, 'stroke-width': misturar(misturar(1.4, 1.8, abrir), 2.5, mergulho) + pulso });
+    atributos(pecas.miolo, { cx: foco[0], cy: foco[1], r: misturar(misturar(2.6, 3, abrir), 7, mergulho) + pulso * 2 });
     atributos(pecas.fora, { cx: foco[0], cy: foco[1], r: misturar(16, 64, mergulho) });
     opacidade(pecas.anel, anel);
     opacidade(pecas.miolo, anel);
     opacidade(pecas.fora, mergulho * (1 - sumir));
+
+    if (raizGrafo && base.length) {
+      // linhas e nomes ficam inteiros na A2 e se apagam enquanto a malha toma a tela; os nós viram pontos da grade
+      const claras = visibilidadeDasLinhas(abrir);
+      const zoom = ampliacao(s, m.passo);
+      // primeiro todos se reúnem em volta do ponto "projetos"; depois cada um entra nele, na sua hora
+      const reuniu = reuniao(s);
+      const andamento = nosEl.map((_, i) => chegada(s, i, nosEl.length));
+      const telas = base.map((b, i) =>
+        trajeto(
+          posicaoNaTela([b[0] + desvios[i][0], b[1] + desvios[i][1]], foco, zoom),
+          [foco[0] + esperas[i].x, foco[1] + esperas[i].y],
+          foco,
+          reuniu,
+          andamento[i],
+        ),
+      );
+      pontos.forEach(({ circulo, nome }, i) => {
+        const [x, y] = telas[i];
+        const dir = lados[i] === 'dir' ? 1 : -1;
+        atributos(circulo, {
+          cx: x,
+          cy: y,
+          r: misturar(RAIO_NO, 1.9, abrir) * (1 - 0.4 * trecho(andamento[i], 0.85, 1)),
+        });
+        circulo.style.strokeWidth = misturar(1.8, 3.7, abrir).toFixed(2); // o CSS do nó ganha do atributo
+        atributos(nome, { x: x + dir * (RAIO_NO + FOLGA_ROTULO), y });
+        opacidade(circulo, brilhoDoNo(andamento[i]) * (1 - sumir));
+        opacidade(nome, claras);
+      });
+      for (const { el, de, para } of linhas) {
+        if (claras > 0.01) {
+          const a = de < 0 ? foco : telas[de];
+          atributos(el, { x1: a[0], y1: a[1], x2: telas[para][0], y2: telas[para][1] });
+        }
+        opacidade(el, claras);
+      }
+      atributos(pecas.centroNome, { x: foco[0], y: foco[1] + ROTULO_CENTRO.dy });
+      opacidade(pecas.centroNome, claras);
+      raizGrafo.style.visibility = 'visible';
+      if (achados) {
+        const chegados = registrosChegados(s, nProjetos, resto);
+        const texto = chegados < nProjetos + resto ? `${chegados} de ${textoAchados}` : textoAchados;
+        if (achados.textContent !== texto) achados.textContent = texto;
+      }
+    }
 
     const centroDoRaio = [misturar(segue[0], foco[0], mergulho), misturar(segue[1], foco[1], mergulho)];
     atributos(pecas.raio, { cx: centroDoRaio[0], cy: centroDoRaio[1], r: misturar(LIMITES_Z1[3], 420, mergulho) });
@@ -239,7 +355,8 @@ function montar(percurso: HTMLElement): Cena | null {
       controle.abort();
       olho.disconnect();
       remover(quadro);
-      for (const el of [hero!, ...Object.values(pecas)]) el.removeAttribute('style');
+      for (const el of [hero!, ...Object.values(pecas), ...(raizGrafo?.querySelectorAll('[style]') ?? [])]) el.removeAttribute('style');
+      if (achados) achados.textContent = textoAchados;
       percurso.classList.remove('percurso--rolando', 'percurso--com-malha');
       if (digitando) digitando.textContent = '';
     },

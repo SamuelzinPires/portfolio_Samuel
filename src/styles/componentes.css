@@ -3883,6 +3883,416 @@ html[data-cena] .cena {
   opacity: 1;
 }
 
+/* ── Grafo de dados da home (src/components/Grafo.astro): nó "projetos" no meio, um nó por projeto em volta ── */
+/* na A2 a grade fica só de fundo: os pontos acesos em volta do centro saem (o grafo ocupa o lugar) */
+.hero-a2 .malha:has(.grafo)::before,
+.hero-a2 .malha:has(.grafo)::after {
+  content: none;
+}
+
+.grafo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* com a cena ligada, a cópia que se move (dentro de .cena) toma o lugar da estática */
+html[data-cena] .grafo--estatico {
+  visibility: hidden;
+}
+
+.grafo__linha {
+  fill: none;
+  stroke: color-mix(in srgb, var(--cor-texto) 18%, transparent);
+  stroke-width: 1;
+}
+
+.grafo__linha--fluxo {
+  stroke: color-mix(in srgb, var(--cor-azul-claro) 80%, transparent);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 7;
+  animation: grafo-fluxo 1.6s linear infinite;
+}
+
+@keyframes grafo-fluxo {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+.percurso--rolando .grafo__linha--fluxo {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grafo__linha--fluxo {
+    animation: none;
+  }
+}
+
+.grafo__ponto {
+  fill: var(--cor-fundo);
+  stroke: var(--cor-azul-claro);
+  stroke-width: 1.8;
+}
+
+.grafo__centro {
+  fill: var(--cor-fundo);
+  stroke: var(--cor-texto);
+  stroke-width: 1.4;
+}
+
+.grafo__miolo {
+  fill: var(--cor-texto);
+}
+
+.grafo__nome {
+  fill: var(--cor-apagado);
+  font-family: var(--fonte-mono);
+  font-size: 11px;
+  /* o fundo vira um contorno atrás das letras: a linha que passa por trás não atrapalha a leitura */
+  paint-order: stroke;
+  stroke: var(--cor-fundo);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.grafo__nome--centro {
+  text-anchor: middle;
+  fill: var(--cor-texto);
+  font-size: 12px;
+  font-weight: var(--peso-forte);
+}
+
+.grafo__no {
+  cursor: pointer;
+  outline: none;
+}
+
+.grafo__no:hover .grafo__ponto,
+.grafo__no:focus-visible .grafo__ponto {
+  fill: var(--cor-azul);
+  stroke: var(--cor-texto);
+}
+
+.grafo__no:hover .grafo__nome,
+.grafo__no:focus-visible .grafo__nome {
+  fill: var(--cor-texto);
+}
+
+.grafo__no--mais .grafo__ponto {
+  stroke-dasharray: 3 3;
+}
+
+/* ── Celular e tablet (< 1024 px): o grafo e a cena de rolagem (CenaMovel.astro, scripts/cena-movel.ts) ──
+   Sem a cena (sem JavaScript, movimento reduzido, economia de dados, aparelho lento) sobra o grafo parado, no fluxo. */
+.cena-movel {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .cena-movel {
+    display: block;
+    position: relative;
+  }
+}
+
+.cena-movel__palco {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: var(--esp-5);
+}
+
+.cena-movel__grafo {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 26rem;
+}
+
+@media (min-width: 768px) {
+  .cena-movel__grafo {
+    max-width: 34rem;
+  }
+}
+
+.grafo--movel {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 340 / 620;
+}
+
+/* o que só existe com a cena ligada */
+.cena-movel__fundo,
+.cena-movel__topo,
+.cena-movel__consulta,
+.cena-movel__dica {
+  display: none;
+}
+
+/* no celular a linha de fluxo fica parada: menos trabalho para a tela */
+.grafo--movel .grafo__linha--fluxo {
+  animation: none;
+}
+
+/* visual do celular: nós cheios com halo, anel central com halo, linhas um pouco mais claras */
+.grafo--movel .grafo__ponto {
+  fill: var(--cor-azul);
+  stroke: var(--cor-azul-claro);
+  stroke-width: 1.6;
+}
+
+.grafo--movel .grafo__halo {
+  fill: var(--cor-azul);
+  opacity: 0.18;
+}
+
+.grafo--movel .grafo__no--destaque .grafo__halo {
+  opacity: 0.3;
+}
+
+.grafo--movel .grafo__no--mais .grafo__ponto {
+  fill: var(--cor-fundo);
+}
+
+.grafo--movel .grafo__no--mais .grafo__halo {
+  display: none;
+}
+
+.grafo--movel .grafo__centro {
+  stroke-width: 1.8;
+}
+
+.grafo--movel .grafo__centro-halo {
+  fill: none;
+  stroke: var(--cor-texto);
+  stroke-width: 1;
+  opacity: 0.22;
+}
+
+.grafo--movel .grafo__linha {
+  stroke: color-mix(in srgb, var(--cor-texto) 24%, transparent);
+}
+
+.grafo--movel .grafo__nome {
+  font-size: 11.5px;
+}
+
+/* a cena: o palco fica fixo enquanto a altura reservada no trilho passa. O CSS reserva essa altura antes de qualquer
+   script (para o recarregar a página cair no lugar certo e não haver salto de layout); "data-sem-cena-movel" a tira
+   quando o script sabe que não há cena, e a trava a tira sozinha se o script não chegar. */
+@media (scripting: enabled) and (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  /* a cena ocupa a largura inteira da tela (o conteúdo da página tem margem): o anel e a grade vão até a borda */
+  html:not([data-sem-cena-movel]) .cena-movel {
+    margin-inline: calc(-1 * var(--margem-pagina));
+  }
+
+  html:not([data-sem-cena-movel]) .cena-movel__grafo {
+    padding-inline: var(--margem-pagina);
+  }
+
+  html:not([data-sem-cena-movel]) .cena-movel__palco {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding-block: 0;
+    overflow: clip;
+  }
+
+  html:not([data-sem-cena-movel]) .cena-movel__trilho {
+    display: block;
+    height: 190svh;
+  }
+
+  html:not([data-sem-cena-movel]) .cena-movel__grafo {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  html:not([data-sem-cena-movel]) .cena-movel__grafo .grafo--movel {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  html:not([data-sem-cena-movel], [data-cena-movel]) .cena-movel__trilho {
+    animation: percurso-trava 1ms linear 4s forwards;
+  }
+
+  /* o texto de cima e o aviso já ocupam o lugar deles antes do script chegar: nada se mexe quando ele liga a cena */
+  html:not([data-sem-cena-movel]) .cena-movel__fundo,
+  html:not([data-sem-cena-movel]) .cena-movel__topo {
+    display: block;
+  }
+
+  html:not([data-sem-cena-movel]) .cena-movel__consulta {
+    display: grid;
+  }
+
+  html:not([data-sem-cena-movel]) .cena-movel__dica {
+    display: flex;
+  }
+}
+
+.cena-movel__trilho {
+  display: none;
+}
+
+.cena-movel__fundo {
+  position: absolute;
+  inset: -20%;
+  background-image: radial-gradient(var(--cor-linha) 1.3px, transparent 1.6px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0, #000 28%, transparent 70%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 0, #000 28%, transparent 70%);
+  pointer-events: none;
+}
+
+.cena-movel__topo {
+  position: relative;
+  z-index: 1;
+  padding: var(--esp-4) var(--margem-pagina) 0;
+  align-self: stretch;
+  font-size: var(--texto-micro);
+  letter-spacing: var(--tracking-rotulo);
+  color: var(--cor-apagado);
+}
+
+.cena-movel__consulta {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  place-content: center;
+  gap: var(--esp-3);
+  padding-inline: var(--margem-pagina);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.cena-movel__sql {
+  font-size: clamp(1rem, 0.8rem + 1.2vw, 1.375rem);
+  font-weight: var(--peso-forte);
+  white-space: nowrap;
+}
+
+.cena-movel__sql > span:first-child {
+  color: var(--cor-ok);
+}
+
+.cena-movel__achados {
+  font-size: var(--texto-rotulo);
+  color: var(--cor-azul-claro);
+}
+
+.cena-movel__dica {
+  position: relative;
+  z-index: 1;
+  min-height: var(--alvo-toque);
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--margem-pagina) var(--esp-4);
+  font-size: var(--texto-nav);
+  color: var(--cor-apagado);
+  text-decoration: none;
+}
+
+.cena-movel__seta {
+  display: inline-block;
+  color: var(--cor-azul-claro);
+  animation: cena-movel-seta 1.6s var(--ease-padrao) infinite;
+}
+
+@keyframes cena-movel-seta {
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+/* o halo do anel respira enquanto a cena espera; ao rolar, para (menos trabalho) */
+html[data-cena-movel] .grafo--movel .grafo__centro-halo {
+  animation: cena-movel-respira 2.4s ease-in-out infinite;
+}
+
+@keyframes cena-movel-respira {
+  50% {
+    opacity: 0.06;
+  }
+}
+
+.cena-movel--rolando .cena-movel__seta,
+.cena-movel--rolando .grafo__centro-halo {
+  animation-play-state: paused;
+}
+
+/* aparelho lento: a cena segue, sem os enfeites */
+.cena-movel--leve .grafo__halo,
+.cena-movel--leve .grafo__centro-halo {
+  display: none;
+}
+
+.cena-movel--leve .cena-movel__fundo {
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cena-movel__seta,
+  .grafo__centro-halo {
+    animation: none;
+  }
+}
+
+/* a seção de projetos chega com um pequeno zoom (a classe vem do script, só com a cena ligada) */
+@media (max-width: 1023px) {
+  /* o título ampliado passaria da largura da tela e alargaria a página (e o navegador do celular a reorganizaria toda) */
+  html[data-cena-movel] .projetos {
+    overflow-x: clip;
+  }
+
+  html[data-cena-movel] .projetos .titulo-pagina:not(.titulo-pagina--zoom) {
+    opacity: 0;
+    transform: scale(1.14);
+    transform-origin: 0 50%;
+  }
+
+  html[data-cena-movel] .projetos .titulo-pagina--zoom {
+    transition:
+      opacity 0.6s var(--ease-saida),
+      transform 0.6s var(--ease-saida);
+  }
+}
+
+/* cópia da cena: cada peça aparece quando o script a posiciona; só os nós recebem clique, e só com a A2 parada */
+.cena__grafo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cena__grafo .grafo__no {
+  pointer-events: auto;
+}
+
+.percurso--rolando .cena__grafo .grafo__no {
+  pointer-events: none;
+}
+
 /* ── Projetos: filtro e os dois desenhos (mapa a partir de 1024 px, curva abaixo) ── */
 
 .projetos {
