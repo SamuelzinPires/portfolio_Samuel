@@ -8,8 +8,11 @@
 import { fragmentos, nomeCaos } from '../data/abertura';
 import { logDaHome } from '../data/pipeline';
 import { site } from '../data/site';
+import AcoesHome from './AcoesHome.astro';
 import Barra from './Barra.astro';
+import CartaoLocal from './CartaoLocal.astro';
 import Rodape from './Rodape.astro';
+import Selo from './Selo.astro';
 
 // nome: cada letra sabe qual era a errada e em que ordem se corrige
 const caos = nomeCaos.split(' ');
@@ -64,6 +67,7 @@ const pontos = Array.from({ length: 190 }, (_, i) => ({
         {/* as mesmas caixas da home (percurso → palco → hero), para as medidas baterem */}
         <div class="percurso"><div class="percurso__palco"><section class="hero-a2">
           <div class="hero-a2__texto">
+            <Selo class="abertura__acoes" />
             <ol class="log" role="list">
               {
                 logDaHome.map((linha, i) => (
@@ -80,13 +84,14 @@ const pontos = Array.from({ length: 190 }, (_, i) => ({
             <p class="hero-nome">{nome.map((palavra, i) => [i > 0 ? ' ' : '', <span class={`abertura__palavra abertura__palavra--${palavra.grupo}`}>{palavra.letras.map((letra) => (letra.errada ? <span class={`abertura__letra abertura__letra--${letra.ordem}`} data-errada={letra.errada}>{letra.certa}</span> : letra.certa))}</span>])}<span class="hero-nome__cursor abertura__cursor"></span></p>
             <p class="cargo"><span class={partida()}>&gt;</span>{palavrasCargo.map((palavra) => [' ', <span class={partida()}>{palavra}</span>])}</p>
             <p class="hero-a2__resumo">{palavrasResumo.map((palavra, i) => [i > 0 ? ' ' : '', <span class={partida()}>{palavra}</span>])}</p>
-            <div class="acoes abertura__acoes">
-              <span class="botao botao--secundario"><span>[</span>contato<span>]</span></span>
-              <span class="dica-rolagem">role <span>↓</span> próximo estágio: projetos</span>
-            </div>
+            <AcoesHome replica class="abertura__acoes" />
+            <span class="dica-rolagem abertura__acoes">role <span>↓</span> próximo estágio: projetos</span>
           </div>
-          <div class="abertura__area">
-            <div class="malha abertura__grade"></div>
+          <div class="hero-a2__lado">
+            <div class="abertura__area">
+              <div class="malha abertura__grade"></div>
+            </div>
+            <CartaoLocal class="abertura__acoes" />
           </div>
         </section></div></div>
       </div>

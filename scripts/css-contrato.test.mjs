@@ -87,3 +87,42 @@ test('toque (celular e tablet): a transição entre páginas não nomeia a <main
 test('movimento reduzido apaga todas as animações de transição, inclusive as novas', () => {
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*::view-transition-group\(\*\),\s*::view-transition-old\(\*\),\s*::view-transition-new\(\*\) \{\s*animation: none !important/);
 });
+
+// ── Topo da home: selo, botões do currículo/GitHub/LinkedIn e cartão de localidade (Parte B) ──────────────────────
+
+test('o topo da home usa as mesmas peças no hero e na réplica da abertura (senão as peças "pulam" no fim da entrada)', () => {
+  for (const arquivo of ['../src/pages/index.astro', '../src/components/Abertura.astro']) {
+    const fonte = ler(arquivo);
+    for (const peca of ['Selo', 'AcoesHome', 'CartaoLocal']) assert.match(fonte, new RegExp(`<${peca}[ />]`), `${arquivo} usa <${peca}>`);
+    assert.match(fonte, /class="hero-a2__lado"/, `${arquivo} tem a coluna da direita (malha + cartão)`);
+  }
+  assert.match(ler('../src/components/Abertura.astro'), /<AcoesHome replica/, 'a réplica usa os botões inertes (<span>), não links');
+});
+
+test('os links externos do topo abrem em outra aba sem passar a origem, têm nome para o leitor de tela e o botão some sem PDF', () => {
+  const acoes = ler('../src/components/AcoesHome.astro');
+  assert.match(acoes, /target:\s*'_blank'/);
+  assert.match(acoes, /rel:\s*'noopener noreferrer'/);
+  assert.match(acoes, /'aria-label':\s*`\$\{nome\} \(abre em nova aba\)`/, 'o botão redondo só tem ícone: o nome vem do aria-label');
+  assert.match(acoes, /temCurriculo\s*&&/, 'o botão de baixar só existe se o PDF existir');
+  assert.match(acoes, /download:/, 'o PDF baixa em vez de abrir');
+});
+
+test('as peças novas do topo não usam style="" (a CSP não deixa) nem cor solta: só variáveis do tema', () => {
+  for (const arquivo of ['Selo', 'CartaoLocal', 'AcoesHome']) assert.doesNotMatch(ler(`../src/components/${arquivo}.astro`), /\sstyle=/, `${arquivo} sem style=""`);
+  for (const seletor of ['.selo', '.selo__ponto', '.botao--icone', '.cartao-local', '.cartao-local__cidade', '.cartao-local__modalidade', '.hero-a2__lado']) {
+    const achadas = dasRegras(seletor);
+    assert.ok(achadas.length >= 1, `${seletor} tem regra`);
+    for (const r of achadas) assert.doesNotMatch(r.corpo, /#[0-9a-fA-F]{3,8}\b|rgba?\(/, `${seletor} usa só variáveis de cor`);
+  }
+});
+
+test('janela baixa no computador: o topo encolhe os espaços e a malha, também na réplica da abertura (que tem regra própria mais abaixo)', () => {
+  const regraDaMalha = (seletorParte) => regras.filter((r) => r.seletor.includes(seletorParte));
+  const duas = regraDaMalha('.hero-a2 .hero-a2__lado > .abertura__area');
+  assert.ok(duas.length >= 1, 'a regra da área da réplica precisa de 3 classes para vencer ".hero-a2 .abertura__area" (1024+)');
+  assert.match(duas[0].corpo, /min-height:\s*20rem/);
+  assert.ok(regraDaMalha('.hero-a2 .hero-a2__lado > .malha').length >= 1, 'a malha de verdade também');
+  // a regra antiga que a réplica tem em 1024+ continua mandando 28rem fora da janela baixa
+  assert.ok(dasRegras('.hero-a2 .abertura__area').some((r) => /min-height:\s*28rem/.test(r.corpo)));
+});

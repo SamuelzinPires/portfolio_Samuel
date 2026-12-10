@@ -3,10 +3,13 @@
 // WebGL e, no computador com mouse, a cena de rolagem (Z1 → Z2). Sem JavaScript, sem WebGL ou com movimento
 // reduzido, sobra a A2 parada com os projetos logo abaixo.
 import Abertura from '../components/Abertura.astro';
+import AcoesHome from '../components/AcoesHome.astro';
+import CartaoLocal from '../components/CartaoLocal.astro';
 import Cena from '../components/Cena.astro';
 import CenaMovel from '../components/CenaMovel.astro';
 import Malha from '../components/Malha.astro';
 import Projetos from '../components/projetos/Projetos.astro';
+import Selo from '../components/Selo.astro';
 import { logDaHome } from '../data/pipeline';
 import { site } from '../data/site';
 import Pagina from '../layouts/Pagina.astro';
@@ -39,6 +42,7 @@ const nos = escolhidos.map(({ id, nome, titulo, destaque }) => ({ id, nome, titu
     <div class="percurso__palco" data-palco>
       <section class="hero-a2">
         <div class="hero-a2__texto">
+          <Selo />
           <ol class="log" role="list" aria-label="Log de execução do pipeline">
             {
               logDaHome.map((linha) => (
@@ -54,12 +58,13 @@ const nos = escolhidos.map(({ id, nome, titulo, destaque }) => ({ id, nome, titu
           <h1 class="hero-nome">{site.nome}<span class="hero-nome__cursor" aria-hidden="true"></span></h1>
           <p class="cargo"><span aria-hidden="true">&gt; </span>{site.titulo}</p>
           <p class="hero-a2__resumo">{site.resumo}</p>
-          <div class="acoes">
-            <a class="botao botao--secundario" href="/contato"><span aria-hidden="true">[</span>contato<span aria-hidden="true">]</span></a>
-            <a class="dica-rolagem" href="#projetos">role <span aria-hidden="true">↓</span> próximo estágio: projetos</a>
-          </div>
+          <AcoesHome />
+          <a class="dica-rolagem" href="#projetos">role <span aria-hidden="true">↓</span> próximo estágio: projetos</a>
         </div>
-        <Malha nos={nos} resto={resto} />
+        <div class="hero-a2__lado">
+          <Malha nos={nos} resto={resto} />
+          <CartaoLocal />
+        </div>
       </section>
       <CenaMovel total={total} nos={nos} resto={resto} />
       <Cena total={total} nos={nos} resto={resto} />
