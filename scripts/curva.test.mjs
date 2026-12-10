@@ -2,7 +2,7 @@
 // O Node 24 lê o .ts direto (remove os tipos). Datas reais dos 8 projetos, copiadas do frontmatter.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calcularCurva, HORIZONTAL, VERTICAL } from '../src/lib/curva.ts';
+import { alvoDaLinha, ALTURA_NA_TELA, calcularCurva, HORIZONTAL, pontoJaDesenhado, VERTICAL } from '../src/lib/curva.ts';
 
 const d = (s) => new Date(`${s}T00:00:00Z`);
 const REAIS = [
@@ -184,4 +184,28 @@ test('sem projetos e com um só: não quebra', () => {
   assert.equal(um.horizontal.pontos[0].recente, true);
   assert.ok(um.horizontal.caminho.startsWith('M '));
   assert.equal(um.vertical.pontos.length, 1);
+});
+
+test('a linha do celular se desenha com a rolagem: cresce ao rolar, nunca passa do total, fecha no fim e rolar para cima desfaz', () => {
+  const janela = 800;
+  const total = 1500;
+  assert.equal(alvoDaLinha(janela, janela, total, false), 0, 'desenho ainda abaixo da tela: nada desenhado');
+  assert.equal(alvoDaLinha(-9999, janela, total, false), total, 'nunca passa do total');
+  assert.equal(alvoDaLinha(100, janela, total, true), total, 'no fim da página fecha inteira');
+  let anterior = -1;
+  for (let topo = janela; topo >= -total; topo -= 25) {
+    const a = alvoDaLinha(topo, janela, total, false);
+    assert.ok(a >= anterior && a >= 0 && a <= total, `cresce ao rolar (topo ${topo})`);
+    anterior = a;
+  }
+  assert.equal(alvoDaLinha(200, janela, total, false), janela * ALTURA_NA_TELA - 200);
+  // rolar para cima desfaz: o mesmo topo dá o mesmo resultado
+  assert.equal(alvoDaLinha(300, janela, total, false), alvoDaLinha(300, janela, total, false));
+});
+
+test('um ponto só acende quando a linha desenhada chega nele (com 2 px de folga)', () => {
+  assert.equal(pontoJaDesenhado(100, 0), false);
+  assert.equal(pontoJaDesenhado(100, 98), true);
+  assert.equal(pontoJaDesenhado(100, 97.9), false);
+  assert.equal(pontoJaDesenhado(100, 500), true);
 });

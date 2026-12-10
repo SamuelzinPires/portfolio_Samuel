@@ -1,0 +1,50 @@
+---
+// Cena de rolagem do celular e do tablet (abaixo de 1024 px): o grafo fica fixo na tela enquanto a rolagem passa, os
+// projetos entram no ponto central, o anel cresce até encher a tela e a consulta `SELECT * FROM projetos;` é digitada;
+// só então vem a seção de projetos. Quem move tudo é src/scripts/cena-movel.ts (função da rolagem, só transform e
+// opacidade, sem WebGL). Sem JavaScript, com movimento reduzido, economia de dados ou aparelho lento, sobra o grafo
+// parado, desenhado no build (com os nós como links de verdade). O fundo, o texto de cima, a consulta e o aviso são
+// decoração (aria-hidden): o caminho do teclado é o grafo e a lista de projetos.
+import Grafo, { type NoDoGrafo } from './Grafo.astro';
+
+interface Props {
+  total: number;
+  nos: NoDoGrafo[];
+  resto: number;
+}
+
+const { total, nos, resto } = Astro.props;
+const registros = `${total} ${total === 1 ? 'registro' : 'registros'}`;
+const consulta = 'SELECT * FROM projetos;';
+---
+
+{
+  nos.length > 0 && (
+    <div class="cena-movel" data-palco-movel>
+      <div class="cena-movel__palco" data-m="palco">
+        <div class="cena-movel__fundo" data-m="fundo" aria-hidden="true" />
+        <p class="cena-movel__topo" aria-hidden="true" data-m="topo">
+          // grafo · {total} {total === 1 ? 'projeto' : 'projetos'}
+        </p>
+        <div class="cena-movel__grafo">
+          <Grafo nos={nos} resto={resto} modo="movel" />
+        </div>
+        <div class="cena-movel__consulta" aria-hidden="true" data-m="consulta">
+          <p class="cena-movel__sql">
+            <span>&gt;</span> <span data-m="sql" data-texto={consulta}>{consulta}</span>
+          </p>
+          <p class="cena-movel__achados">{registros} {total === 1 ? 'encontrado' : 'encontrados'}</p>
+        </div>
+        <a class="cena-movel__dica" href="#projetos" data-m="dica" aria-label="Rolar para os projetos">
+          <span>role <span class="cena-movel__seta" aria-hidden="true">↓</span> para entrar em projetos</span>
+        </a>
+      </div>
+      <div class="cena-movel__trilho" aria-hidden="true" />
+    </div>
+  )
+}
+
+<script>
+  import '../scripts/cena-movel';
+  import '../scripts/grafo-movel';
+</script>

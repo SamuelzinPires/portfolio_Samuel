@@ -2,6 +2,7 @@
 titulo: FinOps Data Engineering
 resumo: 'ETL de finanças pessoais: lê extratos do Nubank, categoriza por regras e carrega no PostgreSQL, com dashboard em Streamlit.'
 tipo: etl · painel
+nomeCurto: finops
 inicio: 2026-02-21
 fim: 2026-02-21
 stack: [Postgres, Streamlit, Plotly, Python, Pandas, SQLAlchemy, Docker]

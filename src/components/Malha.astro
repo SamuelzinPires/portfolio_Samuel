@@ -1,11 +1,22 @@
 ---
 // Malha de pontos da home. O fundo em CSS (.malha) é a base e fica sozinho sem JavaScript, sem WebGL,
 // com movimento reduzido ou com economia de dados. Quando dá, src/scripts/malha.ts desenha a mesma grade
-// com WebGL por cima (e ela passa a reagir ao cursor). É decoração: fica fora do leitor de tela.
+// com WebGL por cima. É decoração (fora do leitor de tela), mas o grafo de projetos que fica por cima dela
+// (cópia estática, com links de verdade) é conteúdo: por isso o aria-hidden está só no canvas.
+// Abaixo de 1024 px não há malha (decisão de 30/11): o celular tem o grafo e a cena de rolagem próprios (CenaMovel.astro).
+import Grafo, { type NoDoGrafo } from './Grafo.astro';
+
+interface Props {
+  nos: NoDoGrafo[];
+  resto: number;
+}
+
+const { nos, resto } = Astro.props;
 ---
 
-<div class="malha" aria-hidden="true" data-malha>
-  <canvas class="malha__tela"></canvas>
+<div class="malha" data-malha>
+  <canvas class="malha__tela" aria-hidden="true"></canvas>
+  {nos.length > 0 && <Grafo nos={nos} resto={resto} modo="estatico" />}
 </div>
 
 <script>

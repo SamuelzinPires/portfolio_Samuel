@@ -1,0 +1,140 @@
+---
+// Grafo de dados da home: o nó "projetos" no meio e um nó por projeto (até 8, mais o "+N") com o nome por fora.
+// Três cópias do mesmo desenho (a escolha é do CSS):
+//  · modo "estatico" (dentro da .malha): posições calculadas no build para uma caixa de referência; é o que sobra sem
+//    JavaScript, sem WebGL ou com movimento reduzido. Os nós são links de verdade, acessíveis pelo teclado.
+//  · modo "cena" (dentro de Cena.astro): só marcação; src/scripts/cena.ts mede a caixa da tela, calcula as posições
+//    com src/lib/grafo.ts e as move com a rolagem. É decoração (aria-hidden), o caminho do teclado é a lista de projetos.
+//  · modo "movel" (celular e tablet, abaixo de 1024 px): o mesmo desenho numa caixa mais alta, sem malha, dentro de
+//    CenaMovel.astro. Tem a animação de entrada (src/scripts/grafo-movel.ts) e, rolando, a cena que leva aos projetos
+//    (src/scripts/cena-movel.ts, que move o <g class="grafo__mover"> de cada nó); sem JavaScript ou com movimento
+//    reduzido fica parado. Os nós também são links.
+import { arestas, CAIXA_ESTATICA, CAIXA_MOVEL, FOLGA_ROTULO, layoutGrafo, RAIO_NO, ROTULO_CENTRO } from '../lib/grafo';
+
+export interface NoDoGrafo {
+  id: string;
+  nome: string;
+  titulo: string;
+  destaque?: number;
+}
+
+interface Props {
+  nos: NoDoGrafo[];
+  /** Quantos projetos ficaram de fora dos nós (vira o nó "+N" que leva ao mapa). */
+  resto: number;
+  modo: 'estatico' | 'cena' | 'movel';
+}
+
+const { nos, resto, modo } = Astro.props;
+const estatico = modo !== 'cena'; // desenho com posições calculadas no build (estático e móvel)
+const movel = modo === 'movel';
+const textoMais = `+${resto} no mapa`;
+const ligacoes = arestas(
+  nos.map((n) => n.destaque !== undefined),
+  resto > 0,
+);
+
+// caixa de referência: a da A2 em 1440 px de largura (estático) ou a do celular (a figura se ajusta à largura da tela)
+const REFERENCIA = movel ? CAIXA_MOVEL : CAIXA_ESTATICA;
+const layout = estatico
+  ? layoutGrafo(
+      nos.map((n) => n.nome),
+      resto > 0,
+      textoMais,
+      REFERENCIA,
+    )
+  : null;
+
+const pontoDe = (i: number): { x: number; y: number } | undefined => (!layout ? undefined : i < 0 ? layout.centro : i < nos.length ? layout.nos[i] : layout.mais);
+const atributosDoNo = (i: number) => {
+  const p = layout && (i < nos.length ? layout.nos[i] : layout.mais);
+  if (!p) return {};
+  return { x: p.x, y: p.y, anchor: p.lado === 'dir' ? 'start' : 'end', dx: (p.lado === 'dir' ? 1 : -1) * (RAIO_NO + FOLGA_ROTULO) };
+};
+---
+
+{
+  estatico ? (
+    <svg
+      class:list={['grafo', movel ? 'grafo--movel' : 'grafo--estatico']}
+      viewBox={`0 0 ${REFERENCIA.largura} ${REFERENCIA.altura}`}
+      preserveAspectRatio="xMidYMid meet"
+      role="group"
+      aria-label="Grafo dos projetos"
+    >
+      <g class="grafo__linhas">
+        {ligacoes.map((a) => {
+          const de = pontoDe(a.de)!;
+          const para = pontoDe(a.para)!;
+          return <line class:list={['grafo__linha', a.fluxo && 'grafo__linha--fluxo']} x1={de.x} y1={de.y} x2={para.x} y2={para.y} />;
+        })}
+      </g>
+      {movel && <circle class="grafo__centro-halo" cx={layout!.centro.x} cy={layout!.centro.y} r="24" />}
+      <circle class="grafo__centro" cx={layout!.centro.x} cy={layout!.centro.y} r="14" />
+      <circle class="grafo__miolo" cx={layout!.centro.x} cy={layout!.centro.y} r="2.6" />
+      <text class="grafo__nome grafo__nome--centro" x={layout!.centro.x} y={layout!.centro.y + ROTULO_CENTRO.dy} dominant-baseline="central">projetos</text>
+      {nos.map((n, i) => {
+        const a = atributosDoNo(i);
+        return (
+          <a class:list={['grafo__no', movel && n.destaque !== undefined && 'grafo__no--destaque']} href={`/projetos/${n.id}`} aria-label={n.titulo} data-dx={movel ? layout!.centro.x - (a.x ?? 0) : undefined} data-dy={movel ? layout!.centro.y - (a.y ?? 0) : undefined}>
+            {
+              movel ? (
+                <g class="grafo__mover">
+                  <circle class="grafo__halo" cx={a.x} cy={a.y} r={RAIO_NO + 6} />
+                  <circle class="grafo__ponto" cx={a.x} cy={a.y} r={RAIO_NO} />
+                  <text class="grafo__nome" x={(a.x ?? 0) + (a.dx ?? 0)} y={a.y} text-anchor={a.anchor} dominant-baseline="central">{n.nome}</text>
+                </g>
+              ) : (
+                <>
+                  <circle class="grafo__ponto" cx={a.x} cy={a.y} r={RAIO_NO} />
+                  <text class="grafo__nome" x={(a.x ?? 0) + (a.dx ?? 0)} y={a.y} text-anchor={a.anchor} dominant-baseline="central">{n.nome}</text>
+                </>
+              )
+            }
+          </a>
+        );
+      })}
+      {
+        resto > 0 && (
+          <a class="grafo__no grafo__no--mais" href="#projetos" aria-label={`Mais ${resto} projetos na lista`} data-dx={movel ? layout!.centro.x - layout!.mais!.x : undefined} data-dy={movel ? layout!.centro.y - layout!.mais!.y : undefined}>
+            {
+              movel ? (
+                <g class="grafo__mover">
+                  <circle class="grafo__halo" cx={layout!.mais!.x} cy={layout!.mais!.y} r={RAIO_NO + 6} />
+                  <circle class="grafo__ponto" cx={layout!.mais!.x} cy={layout!.mais!.y} r={RAIO_NO} />
+                  <text class="grafo__nome" x={layout!.mais!.x + (layout!.mais!.lado === 'dir' ? 1 : -1) * (RAIO_NO + FOLGA_ROTULO)} y={layout!.mais!.y} text-anchor={layout!.mais!.lado === 'dir' ? 'start' : 'end'} dominant-baseline="central">{textoMais}</text>
+                </g>
+              ) : (
+                <>
+                  <circle class="grafo__ponto" cx={layout!.mais!.x} cy={layout!.mais!.y} r={RAIO_NO} />
+                  <text class="grafo__nome" x={layout!.mais!.x + (layout!.mais!.lado === 'dir' ? 1 : -1) * (RAIO_NO + FOLGA_ROTULO)} y={layout!.mais!.y} text-anchor={layout!.mais!.lado === 'dir' ? 'start' : 'end'} dominant-baseline="central">{textoMais}</text>
+                </>
+              )
+            }
+          </a>
+        )
+      }
+    </svg>
+  ) : (
+    <svg class="cena__grafo" data-c="grafo" data-mais={resto > 0 ? textoMais : undefined}>
+      {ligacoes.map((a) => <line class:list={['grafo__linha', a.fluxo && 'grafo__linha--fluxo']} data-de={a.de} data-para={a.para} />)}
+      <text class="grafo__nome grafo__nome--centro" data-c="centroNome" dominant-baseline="central">projetos</text>
+      {
+        nos.map((n) => (
+          <a class="grafo__no" href={`/projetos/${n.id}`} tabindex="-1" data-no data-nome={n.nome}>
+            <circle class="grafo__ponto" r={RAIO_NO} />
+            <text class="grafo__nome" dominant-baseline="central">{n.nome}</text>
+          </a>
+        ))
+      }
+      {
+        resto > 0 && (
+          <a class="grafo__no grafo__no--mais" href="#projetos" tabindex="-1" data-no data-nome={textoMais}>
+            <circle class="grafo__ponto" r={RAIO_NO} />
+            <text class="grafo__nome" dominant-baseline="central">{textoMais}</text>
+          </a>
+        )
+      }
+    </svg>
+  )
+}

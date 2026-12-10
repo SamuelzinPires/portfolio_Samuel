@@ -2,6 +2,7 @@
 titulo: Airflow ETL Orchestration
 resumo: 'Qual percentual da energia gerada no Brasil foi renovável, por dia e por subsistema? Uma DAG diária responde com os dados públicos do ONS.'
 tipo: orquestração
+nomeCurto: airflow
 inicio: 2026-08-18
 fim: 2026-10-25
 stack: [Airflow 3, Postgres, Pandera, Docker, Python, Pandas]

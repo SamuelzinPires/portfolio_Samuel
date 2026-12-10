@@ -4,14 +4,29 @@
 // reduzido, sobra a A2 parada com os projetos logo abaixo.
 import Abertura from '../components/Abertura.astro';
 import Cena from '../components/Cena.astro';
+import CenaMovel from '../components/CenaMovel.astro';
 import Malha from '../components/Malha.astro';
 import Projetos from '../components/projetos/Projetos.astro';
 import { logDaHome } from '../data/pipeline';
 import { site } from '../data/site';
 import Pagina from '../layouts/Pagina.astro';
+import { escolherNos } from '../lib/grafo';
 import { carregarProjetos } from '../lib/projetos';
 
-const total = (await carregarProjetos()).length;
+const projetos = await carregarProjetos();
+const total = projetos.length;
+// o grafo da direita: até 8 projetos viram nó (nome curto do frontmatter) e o resto vira o nó "+N"
+const { nos: escolhidos, resto } = escolherNos(
+  projetos.map((p) => ({
+    id: p.id,
+    nome: p.data.nomeCurto ?? p.id.slice(0, 14),
+    titulo: p.data.titulo,
+    slug: p.id,
+    inicio: p.data.inicio.getTime(),
+    destaque: p.data.destaque,
+  })),
+);
+const nos = escolhidos.map(({ id, nome, titulo, destaque }) => ({ id, nome, titulo, destaque }));
 ---
 
 <Pagina
@@ -44,11 +59,18 @@ const total = (await carregarProjetos()).length;
             <a class="dica-rolagem" href="#projetos">role <span aria-hidden="true">↓</span> próximo estágio: projetos</a>
           </div>
         </div>
-        <Malha />
+        <Malha nos={nos} resto={resto} />
       </section>
-      <Cena total={total} />
+      <CenaMovel total={total} nos={nos} resto={resto} />
+      <Cena total={total} nos={nos} resto={resto} />
     </div>
     <div class="percurso__trilho" aria-hidden="true"></div>
   </div>
-  {total > 0 && <Projetos id="projetos" nivel="h2" />}
+  {
+    total > 0 && (
+      <div class="projetos-fixo" data-projetos-fixo>
+        <Projetos id="projetos" nivel="h2" />
+      </div>
+    )
+  }
 </Pagina>

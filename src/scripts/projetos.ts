@@ -37,6 +37,8 @@ document.addEventListener(
     }
     const conteudo = document.querySelector('main')?.getBoundingClientRect();
     if (!conteudo || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // no toque o zoom não existe: a troca é um fade suave (ver "toque" em componentes.css)
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     // o centro do zoom é o ponto do projeto (no mapa) ou o nome (na curva)
     const alvo = (link.closest('.mapa__item')?.querySelector('.mapa__bola') ?? link).getBoundingClientRect();
     zoom = { x: alvo.left + alvo.width / 2 - conteudo.left, y: alvo.top + alvo.height / 2 - conteudo.top };

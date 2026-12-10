@@ -184,6 +184,7 @@ const projetos = defineCollection({
       titulo: z.string(),
       resumo: z.string().max(160), // linha da página e descrição do Open Graph
       tipo: z.string(), // coluna "tipo" da lista
+      nomeCurto: z.string().max(14).optional(), // nome do nó no grafo da home ("etl-vagas"); sem ele, vale o slug
       inicio: z.coerce.date(), // define a ordem, o número #00X e a posição na linha do tempo
       stack: z.array(z.string()).min(1), // mais relevante primeiro: a lista mostra as 3 primeiras + "+N"
 
