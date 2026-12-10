@@ -1,7 +1,7 @@
 // Testes do mapa de projetos (src/lib/mapa.ts): `npm test`. Datas e títulos dos 8 projetos, do frontmatter.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { caixasDoPonto, calcularMapa, colidem, MAPA } from '../src/lib/mapa.ts';
+import { caixasDoPonto, calcularMapa, colidem, MAPA, resumoCabeADireita } from '../src/lib/mapa.ts';
 
 const d = (s) => new Date(`${s}T00:00:00Z`);
 const p = (id, titulo, inicio, fim) => ({ id, titulo, inicio: d(inicio), fim: fim && d(fim) });
@@ -79,4 +79,15 @@ test('só projeto sem data de fim aparece como em andamento, e o eixo vai até h
 
 test('sem projetos não quebra', () => {
   assert.deepEqual(calcularMapa([]).pontos, []);
+});
+
+test('resumoCabeADireita: o resultado não depende da escala que a cena aplicou à seção', () => {
+  // medidas de layout: o quadro tem 1200 px, o cartão 220 px; o ponto está em x = 940 (cabe? 940 + 30 + 220 = 1190 ≤ 1200) ou 960 (não cabe)
+  for (const k of [1, 0.95, 0.86, 0.8, 0.78]) {
+    assert.equal(resumoCabeADireita(940 * k, 220, 1200, k), true, `cabe com escala ${k}`);
+    assert.equal(resumoCabeADireita(960 * k, 220, 1200, k), false, `não cabe com escala ${k}`);
+  }
+  // sem a correção, a medida encolhida diria que sempre cabe: é o erro que a escala evita
+  assert.equal(resumoCabeADireita(960 * 0.8, 220, 1200), true);
+  assert.equal(resumoCabeADireita(100, 220, 1200, 0), true, 'escala 0 é tratada como 1 (sem dividir por zero)');
 });

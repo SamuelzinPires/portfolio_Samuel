@@ -136,3 +136,12 @@ export function calcularMapa(entrada: readonly EntradaMapa[], hoje = new Date())
   }
   throw new Error(`mapa: ${ordenados.length} projetos não cabem sem sobrepor nomes; revisar MAPA.larguras em src/lib/mapa.ts`);
 }
+
+/**
+ * O resumo de um ponto abre à direita dele quando cabe dentro do quadro. `centroNaTela` é a posição do ponto medida na tela (a partir
+ * da borda esquerda do quadro) e `larguraDoQuadro` a largura de layout; a cena pode ter encolhido a seção para caber em janelas
+ * baixas (`escala` ≤ 1), então a medida de tela é dividida por ela. Resultado igual para qualquer escala.
+ */
+export function resumoCabeADireita(centroNaTela: number, larguraDoCartao: number, larguraDoQuadro: number, escala = 1, recuo = 30): boolean {
+  return centroNaTela / (escala || 1) + recuo + larguraDoCartao <= larguraDoQuadro;
+}

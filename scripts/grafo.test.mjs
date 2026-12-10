@@ -22,6 +22,8 @@ import {
   RAIO_NO,
   REUNIAO,
   reuniao,
+  reuniaoDoNo,
+  ancorarNaMalha,
   RAIO_REPULSAO,
   raioDoAnel,
   ROTULO_CENTRO,
@@ -197,16 +199,37 @@ const AREAS = [
   [2560, 1440],
 ].map(([largura, altura]) => ({ largura, centroX: largura / 2, centroY: altura / 2 - 40, topoConsulta: altura - 150 }));
 
-test('a reunião vai de 0 a 1 antes de o primeiro projeto entrar, e só cresce', () => {
+test('a reunião acontece junto com a ida do ponto ao meio (0 a 0,4) e acaba antes de o primeiro projeto entrar', () => {
   assert.equal(reuniao(0), 0);
   assert.equal(reuniao(REUNIAO.inicio), 0);
   assert.equal(reuniao(REUNIAO.fim), 1);
-  assert.ok(REUNIAO.fim <= JANELA.inicio + 1e-9, 'ninguém entra antes de todos estarem em volta do ponto');
+  assert.equal(REUNIAO.fim, MARCOS.chegaZ1, 'termina quando o ponto chega ao meio');
+  assert.ok(REUNIAO.inicio >= 0 && REUNIAO.fim <= JANELA.inicio + 1e-9, 'ninguém entra antes de todos estarem em volta do ponto');
   let anterior = 0;
   for (let s = 0; s <= 2.2; s += 0.01) {
     assert.ok(reuniao(s) >= anterior - 1e-12);
     anterior = reuniao(s);
   }
+});
+
+test('reuniaoDoNo: cada nó tem a sua janela, escalonada, todas dentro da reunião e só crescem', () => {
+  for (const total of [1, 5, 8, 9]) {
+    for (let i = 0; i < total; i++) {
+      assert.equal(reuniaoDoNo(0, i, total), 0, 'começa parado');
+      assert.equal(reuniaoDoNo(REUNIAO.fim, i, total), 1, 'chega até o ponto chegar ao meio');
+      let anterior = 0;
+      for (let s = 0; s <= 2.2; s += 0.005) {
+        const r = reuniaoDoNo(s, i, total);
+        assert.ok(r >= anterior - 1e-12, `só cresce (${i}/${total})`);
+        anterior = r;
+      }
+    }
+  }
+  // escalonada: o mais antigo sai antes e o mais novo termina depois
+  assert.ok(reuniaoDoNo(0.1, 0, 8) > reuniaoDoNo(0.1, 7, 8));
+  assert.ok(reuniaoDoNo(0.36, 0, 8) >= reuniaoDoNo(0.36, 7, 8));
+  assert.equal(reuniaoDoNo(0.33, 0, 8), 1);
+  assert.ok(reuniaoDoNo(0.33, 7, 8) < 1);
 });
 
 test('espera: os pontos ficam em volta do ponto "projetos", nos 4 lados, dentro da tela e acima do SELECT', () => {
@@ -255,7 +278,7 @@ test('em toda a rolagem o ponto só se aproxima do centro depois de reunido, e o
       const espera_i = [centro[0] + vagas[i].x, centro[1] + vagas[i].y];
       let anterior = Infinity;
       for (let s = JANELA.inicio; s <= MARCOS.chegaZ2; s += 0.01) {
-        const [x, y] = trajeto([900, 300], espera_i, centro, reuniao(s), chegada(s, i, total));
+        const [x, y] = trajeto([900, 300], espera_i, centro, reuniaoDoNo(s, i, total), chegada(s, i, total));
         const d = Math.hypot(x - centro[0], y - centro[1]);
         assert.ok(d <= anterior + 1e-6, `${i}/${total} só se aproxima (s=${s.toFixed(2)})`);
         anterior = d;
@@ -342,4 +365,58 @@ test('celular: o anel cresce até o alvo, a grade se aproxima e a consulta é di
   assert.equal(textoDigitado('SELECT', 0.5), 'SEL');
   assert.equal(textoDigitado('SELECT', 1), 'SELECT');
   assert.equal(textoDigitado('SELECT', 3), 'SELECT');
+});
+
+// ── ancorarNaMalha: as vagas caem em cruzamentos da malha como ela aparece no Z1 ──
+const ZOOM_Z1 = 30 / PASSO;
+const CAIXA_CHIP = { x0: 55, y0: -120, x1: 55 + 210, y1: -120 + 55 };
+const paramsDe = (area, extra = {}) => ({
+  origem: [area.centroX - 400 + PASSO / 2 + 3, area.centroY - 250 + 7],
+  passo: PASSO,
+  foco: [area.centroX, area.centroY],
+  zoom: ZOOM_Z1,
+  largura: area.largura,
+  topoConsulta: area.topoConsulta,
+  evitar: [CAIXA_CHIP],
+  ...extra,
+});
+const noCruzamento = (o, p) => {
+  const i = (p.foco[0] + o.x / p.zoom - p.origem[0] - p.passo / 2) / p.passo;
+  const j = (p.foco[1] + o.y / p.zoom - p.origem[1] - p.passo / 2) / p.passo;
+  return Math.abs(i - Math.round(i)) < 1e-6 && Math.abs(j - Math.round(j)) < 1e-6;
+};
+
+test('ancorarNaMalha: cada ponto cai num cruzamento da malha do Z1, na tela, acima do SELECT, fora da caixa e longe dos outros', () => {
+  for (const area of AREAS) {
+    for (const n of [1, 5, 8, 9]) {
+      const ideais = espera(n, area);
+      const p = paramsDe(area);
+      const ancoras = ancorarNaMalha(ideais, p);
+      assert.equal(ancoras.length, n);
+      ancoras.forEach((o, i) => {
+        assert.ok(noCruzamento(o, p), `${area.largura} n=${n} #${i} em cima de um ponto da malha`);
+        assert.ok(p.foco[0] + o.x >= 24 && p.foco[0] + o.x <= area.largura - 24, 'dentro da tela');
+        assert.ok(p.foco[1] + o.y >= 24 && p.foco[1] + o.y <= area.topoConsulta - 24, 'acima do SELECT');
+        assert.ok(!(o.x > CAIXA_CHIP.x0 - 4 && o.x < CAIXA_CHIP.x1 + 4 && o.y > CAIXA_CHIP.y0 - 4 && o.y < CAIXA_CHIP.y1 + 4), 'fora da caixa');
+        assert.ok(Math.hypot(o.x - ideais[i].x, o.y - ideais[i].y) <= PASSO * ZOOM_Z1 * 4, 'perto da vaga ideal');
+      });
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) assert.ok(Math.hypot(ancoras[i].x - ancoras[j].x, ancoras[i].y - ancoras[j].y) >= PASSO * ZOOM_Z1 * 1.5 - 1e-9, `${i}/${j} separados`);
+    }
+  }
+});
+
+test('ancorarNaMalha: evita a caixa mesmo quando a vaga ideal cai dentro dela, e nunca falha em tela minúscula', () => {
+  const area = AREAS[1];
+  const p = paramsDe(area);
+  const naCaixa = [{ x: 140, y: -90 }]; // dentro da caixa
+  const [o] = ancorarNaMalha(naCaixa, p);
+  assert.ok(noCruzamento(o, p));
+  assert.ok(!(o.x > CAIXA_CHIP.x0 - 4 && o.x < CAIXA_CHIP.x1 + 4 && o.y > CAIXA_CHIP.y0 - 4 && o.y < CAIXA_CHIP.y1 + 4));
+  // tela minúscula: ninguém serve, as vagas voltam como vieram
+  const minuscula = { largura: 40, centroX: 20, centroY: 20, topoConsulta: 30 };
+  const vagas = espera(8, minuscula);
+  const resultado = ancorarNaMalha(vagas, paramsDe(minuscula));
+  assert.equal(resultado.length, 8);
+  assert.ok(resultado.every((o) => Number.isFinite(o.x) && Number.isFinite(o.y)));
+  assert.deepEqual(ancorarNaMalha([], p), []);
 });

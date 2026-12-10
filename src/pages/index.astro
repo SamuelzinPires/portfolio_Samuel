@@ -66,5 +66,11 @@ const nos = escolhidos.map(({ id, nome, titulo, destaque }) => ({ id, nome, titu
     </div>
     <div class="percurso__trilho" aria-hidden="true"></div>
   </div>
-  {total > 0 && <Projetos id="projetos" nivel="h2" />}
+  {
+    total > 0 && (
+      <div class="projetos-fixo" data-projetos-fixo>
+        <Projetos id="projetos" nivel="h2" />
+      </div>
+    )
+  }
 </Pagina>

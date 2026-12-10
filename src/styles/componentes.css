@@ -3649,18 +3649,99 @@ html[data-cena] .percurso__palco {
    no lugar certo. Mesma condição de src/scripts/cena.ts. Sem JavaScript, ou sem a cena ("data-sem-cena"), não existe */
 html[data-cena] .percurso__trilho {
   display: block;
-  height: 200svh;
+  height: 260svh; /* = TRILHO_SVH em src/lib/zoom-projetos.ts */
 }
 
 @media (scripting: enabled) and (min-width: 1024px) and (min-height: 590px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   html:not([data-sem-cena]) .pagina:not(.abertura__replica) .percurso__trilho {
     display: block;
-    height: 200svh;
+    height: 260svh;
+  }
+
+  html:not([data-sem-cena]) .pagina:not(.abertura__replica) .projetos-fixo {
+    margin-top: calc(var(--alt-barra, 4.75rem) - 160svh);
+  }
+
+  html:not([data-sem-cena]) .pagina:not(.abertura__replica) .projetos-fixo::after {
+    content: '';
+    display: block;
+    height: 75svh;
+  }
+
+  html:not([data-sem-cena]) .pagina:not(.abertura__replica) .projetos-fixo > .projetos {
+    position: sticky;
+    top: var(--alt-barra, 4.75rem);
   }
 
   /* trava: se o script da cena não chegar (bloqueado ou com erro), o vão some sozinho */
   html:not([data-sem-cena], [data-cena]) .percurso__trilho {
     animation: percurso-trava 1ms linear 4s forwards;
+  }
+
+  html:not([data-sem-cena], [data-cena]) .projetos-fixo {
+    animation: projetos-trava 1ms linear 4s forwards;
+  }
+
+  html:not([data-sem-cena], [data-cena]) .projetos-fixo::after {
+    animation: percurso-trava 1ms linear 4s forwards;
+  }
+
+  html:not([data-sem-cena], [data-cena]) .projetos-fixo > .projetos {
+    animation: projetos-solta 1ms linear 4s forwards;
+  }
+}
+
+/* Zoom do computador (src/scripts/cena.ts + src/lib/zoom-projetos.ts): depois do SELECT a tela escurece e a seção de projetos
+   aparece no lugar, presa na tela (sticky) enquanto os pontos se espalham; depois rola normalmente. O wrapper sobe por
+   cima do fim do trilho (margem negativa) para a seção começar presa quando a cena chega a 2 telas de rolagem.
+   O wrapper não pega clique (ele passa por cima da cena); a seção, quando aparece, pega. */
+html[data-cena] .projetos-fixo {
+  position: relative;
+  z-index: 3;
+  margin-top: calc(var(--alt-barra, 4.75rem) - 160svh);
+  pointer-events: none;
+}
+
+/* o espaçador é o tempo que a seção fica presa depois de chegar (o sticky só anda dentro da área de conteúdo do pai: padding não conta) */
+html[data-cena] .projetos-fixo::after {
+  content: '';
+  display: block;
+  height: 75svh;
+}
+
+html[data-cena] .projetos-fixo > .projetos {
+  position: sticky;
+  top: var(--alt-barra, 4.75rem);
+  background: var(--cor-fundo);
+  pointer-events: auto;
+}
+
+/* antes de aparecer a seção fica escondida e fora do teclado (cena.ts liga e desliga estas marcas) */
+html[data-cena] .projetos-fixo > .projetos[data-oculta] {
+  visibility: hidden;
+}
+
+html[data-cena] .projetos .titulo-pagina:not(.titulo-pagina--zoom) {
+  opacity: 0;
+  transform: scale(1.14);
+  transform-origin: 0 50%;
+}
+
+html[data-cena] .projetos .titulo-pagina--zoom {
+  transition:
+    opacity 0.6s var(--ease-saida),
+    transform 0.6s var(--ease-saida);
+}
+
+@keyframes projetos-trava {
+  to {
+    margin-top: 0;
+  }
+}
+
+@keyframes projetos-solta {
+  to {
+    top: auto;
   }
 }
 
@@ -4912,13 +4993,6 @@ html[data-zoom]::view-transition-new(conteudo) {
   transform-origin: 50% 20%;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
-}
 /* toque (celular e tablet): sem zoom e sem recortar a página inteira.
    Dar nome à <main> faz o navegador fotografar a página toda (a do mapa é muito alta) e animar essa foto
    gigante: é isso que travava ao abrir um projeto. Sem o nome, só a tela visível é fotografada
@@ -4951,3 +5025,10 @@ html[data-zoom]::view-transition-new(conteudo) {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

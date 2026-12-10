@@ -136,8 +136,13 @@ export function arestas(destaques: readonly boolean[], temMais: boolean): Aresta
 
 // ── Chegada ao nó central (mergulho) ────────────────────────────────────────
 
-/** Primeiro os pontos se reúnem em volta do ponto "projetos" (`REUNIAO`); depois entram nele, um a um (`JANELA`). */
-export const REUNIAO = { inicio: MARCOS.saiZ1, fim: 1.0 } as const;
+/**
+ * Os pontos se reúnem em volta do ponto "projetos" junto com a ida dele ao meio da tela (a janela do `abrir`, 0 a `chegaZ1`),
+ * ficam parados ali e só depois entram nele, um a um (`JANELA`).
+ */
+export const REUNIAO = { inicio: 0.02, fim: MARCOS.chegaZ1 } as const;
+/** O quanto as viagens de reunião se escalonam: o mais antigo sai primeiro e o mais novo chega por último (ambos dentro de `REUNIAO`). */
+const ESCALONA_REUNIAO = 0.08;
 /** Janela da rolagem (em telas) em que os projetos entram no centro: dentro do mergulho, antes de os pontos sumirem. */
 export const JANELA = { inicio: 1.0, fim: 1.55 } as const;
 const DURACAO_MAX = 0.3;
@@ -165,8 +170,18 @@ export function chegada(s: number, i: number, total: number, janela: Janela = JA
   return trecho(s, de, ate);
 }
 
-/** 0 → 1: quanto os pontos já se reuniram em volta do ponto "projetos" com a rolagem em `s` (todos juntos). */
+/** 0 → 1: quanto os pontos já se reuniram em volta do ponto "projetos" com a rolagem em `s` (a janela do grupo). */
 export const reuniao = (s: number) => trecho(s, REUNIAO.inicio, REUNIAO.fim);
+
+/**
+ * 0 → 1: quanto o nó `i` (0 = o mais antigo) já foi à sua vaga em volta do ponto "projetos". Cada nó tem a sua janela, um pouco
+ * deslocada (as viagens se sobrepõem, para o movimento parecer natural), e todos terminam até `REUNIAO.fim`, quando o ponto
+ * chega ao meio da tela.
+ */
+export function reuniaoDoNo(s: number, i: number, total: number): number {
+  const f = total > 1 ? i / (total - 1) : 0;
+  return trecho(s, REUNIAO.inicio + ESCALONA_REUNIAO * f, REUNIAO.fim - ESCALONA_REUNIAO * (1 - f));
+}
 
 /** Onde o nó está na tela, sem viagem: a grade ampliada em volta do foco (o ponto "projetos"). */
 export function posicaoNaTela(no: readonly [number, number], foco: readonly [number, number], zoom: number): [number, number] {
@@ -211,6 +226,70 @@ export function espera(n: number, area: AreaDeEspera): { x: number; y: number }[
   return Array.from({ length: n }, (_, i) => {
     const angulo = (2 * Math.PI * i) / Math.max(1, n);
     return { x: rx * Math.sin(angulo), y: -ry * Math.cos(angulo) };
+  });
+}
+
+export interface Retangulo {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+export interface ParametrosDeAncora {
+  /** Canto de cima à esquerda da caixa da malha na A2, em px do palco: os cruzamentos da malha ficam alinhados a ele. */
+  origem: readonly [number, number];
+  /** Passo da malha na A2, em px. */
+  passo: number;
+  /** O ponto "projetos" já no meio da tela (Z1), em px do palco, e a ampliação da malha nessa etapa. */
+  foco: readonly [number, number];
+  zoom: number;
+  largura: number;
+  topoConsulta: number;
+  margem?: number;
+  /** Retângulos (em px a partir do ponto "projetos") que os pontos não podem cobrir, como a caixa "projetos · N registros". */
+  evitar?: readonly Retangulo[];
+}
+
+/**
+ * Leva cada vaga de `espera()` ao cruzamento da malha mais perto dela, na malha como ela aparece no Z1
+ * (`foco + (cruzamento − foco) × zoom`): assim, quando o ponto chega, ele está em cima de um ponto da malha. O cruzamento
+ * precisa estar na tela, acima do SELECT, fora dos retângulos a evitar e longe dos outros pontos. Se nenhum servir (tela
+ * minúscula), a vaga fica como veio. Mesma ordem e mesmo tamanho da lista de entrada.
+ */
+export function ancorarNaMalha(vagas: readonly { x: number; y: number }[], p: ParametrosDeAncora): { x: number; y: number }[] {
+  const { origem, passo, foco, zoom, largura, topoConsulta } = p;
+  const margem = p.margem ?? MARGEM_ESPERA;
+  const folga = RAIO_NO + 4;
+  const meio = passo / 2;
+  const separacao = passo * zoom * 1.5;
+  const evitar = p.evitar ?? [];
+  const usados: { x: number; y: number }[] = [];
+  const pontoDe = (i: number, j: number) => ({ x: (origem[0] + meio + i * passo - foco[0]) * zoom, y: (origem[1] + meio + j * passo - foco[1]) * zoom });
+  const serve = (o: { x: number; y: number }) =>
+    foco[0] + o.x >= margem &&
+    foco[0] + o.x <= largura - margem &&
+    foco[1] + o.y >= margem &&
+    foco[1] + o.y <= topoConsulta - margem &&
+    !evitar.some((r) => o.x > r.x0 - folga && o.x < r.x1 + folga && o.y > r.y0 - folga && o.y < r.y1 + folga) &&
+    usados.every((u) => Math.hypot(u.x - o.x, u.y - o.y) >= separacao);
+
+  return vagas.map((v) => {
+    // o cruzamento inteiro mais perto do ideal e os vizinhos (±3), do mais perto ao mais longe
+    const i0 = Math.round((foco[0] + v.x / zoom - origem[0] - meio) / passo);
+    const j0 = Math.round((foco[1] + v.y / zoom - origem[1] - meio) / passo);
+    const candidatos: { x: number; y: number; d: number }[] = [];
+    for (let di = -3; di <= 3; di++) {
+      for (let dj = -3; dj <= 3; dj++) {
+        const o = pontoDe(i0 + di, j0 + dj);
+        candidatos.push({ ...o, d: Math.hypot(o.x - v.x, o.y - v.y) });
+      }
+    }
+    candidatos.sort((a, b) => a.d - b.d);
+    const escolhido = candidatos.find(serve);
+    const final = escolhido ? { x: escolhido.x, y: escolhido.y } : { x: v.x, y: v.y };
+    usados.push(final);
+    return final;
   });
 }
 
