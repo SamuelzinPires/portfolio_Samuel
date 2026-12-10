@@ -2,6 +2,7 @@
 titulo: CRUD API Data Application
 resumo: 'Uma API REST com FastAPI e PostgreSQL para gerenciar vagas, com interface em Streamlit e 4 testes. Substitui uma lista manual de 643 vagas.'
 tipo: api
+nomeCurto: crud-api
 inicio: 2026-07-09
 fim: 2026-08-01
 stack: [FastAPI, Postgres, Streamlit, SQLAlchemy, Pydantic, Docker, pytest]

@@ -2,6 +2,7 @@
 titulo: Data Project Foundations
 resumo: 'Um ETL pequeno com os alicerces de um projeto de dados: testes com pytest, dependências com Poetry e CI no GitHub Actions.'
 tipo: fundação
+nomeCurto: foundations
 inicio: 2026-04-16
 fim: 2026-04-23
 stack: [Poetry, pytest, GH Actions, Python, Pandas, pytest-cov]
