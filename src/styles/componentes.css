@@ -3890,7 +3890,8 @@ html[data-cena] .cena {
   content: none;
 }
 
-.grafo {
+/* "svg.grafo": a peça "tabelas → views" da página de projeto também usa a classe .grafo (num <div>); sem o "svg" estas regras a esticavam pela página */
+svg.grafo {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -3948,7 +3949,7 @@ html[data-cena] .grafo--estatico {
   fill: var(--cor-texto);
 }
 
-.grafo__nome {
+svg .grafo__nome {
   fill: var(--cor-apagado);
   font-family: var(--fonte-mono);
   font-size: 11px;
