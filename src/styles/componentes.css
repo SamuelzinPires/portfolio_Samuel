@@ -3079,6 +3079,175 @@ button.endpoint:hover {
   gap: var(--esp-3);
 }
 
+/* ── Topo da home: selo de vagas, botões redondos de GitHub e LinkedIn e cartão de localidade ───────────────────
+   Tela 8.1 · 1 do Paper. O hero e a réplica da abertura usam as mesmas peças (Selo, AcoesHome, CartaoLocal). */
+
+/* pílula com ponto verde: "Aberto a estágio ou vaga júnior" */
+.selo {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.4375rem 0.875rem 0.4375rem 0.75rem;
+  border: var(--borda);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-painel);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  line-height: 1.25;
+  color: var(--cor-texto);
+}
+
+.selo__ponto {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--raio-ponto);
+  background: var(--cor-ok);
+}
+
+/* botões do topo na altura do Paper (46 px); o ícone de baixar acompanha o texto */
+.hero-a2__texto .acoes .botao {
+  min-height: 2.875rem;
+}
+
+.hero-a2__texto .acoes {
+  gap: var(--esp-3);
+}
+
+.hero-a2__texto .dica-rolagem {
+  align-self: flex-start;
+}
+
+.icone.icone--botao {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+/* GitHub e LinkedIn: botão redondo só com o ícone (o nome está no aria-label) */
+.botao--icone {
+  width: 2.875rem;
+  padding: 0;
+  justify-content: center;
+  border-radius: var(--raio-pilula);
+}
+
+.icone.icone--marca {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* coluna da direita: a malha (com o grafo) e, embaixo, o cartão de localidade */
+.hero-a2__lado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+
+.cartao-local {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-4);
+  max-width: 28rem;
+  padding: var(--esp-4) 1.25rem;
+  border: var(--borda);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-painel);
+}
+
+.icone.icone--local {
+  width: 1.375rem;
+  height: 1.375rem;
+  color: var(--cor-azul-claro);
+}
+
+.cartao-local__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.cartao-local__cidade {
+  font-size: var(--texto-nav);
+  font-weight: var(--peso-forte);
+  line-height: 1.3;
+  color: var(--cor-texto);
+}
+
+.cartao-local__modalidade {
+  font-size: var(--texto-micro);
+  line-height: 1.35;
+  color: var(--cor-apagado);
+}
+
+/* celular e tablet: não há malha (a cena do celular é outra), então o cartão vem logo depois do texto, e em tela
+   estreita o botão de baixar ocupa a linha toda, com contato e os ícones embaixo */
+@media (max-width: 1023px) {
+  .percurso .hero-a2 {
+    gap: var(--esp-5);
+  }
+}
+
+@media (max-width: 479px) {
+  .hero-a2__texto .acoes .botao--primario {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-a2__lado {
+    align-self: stretch;
+  }
+
+  .hero-a2__lado > .malha,
+  .hero-a2__lado > .abertura__area {
+    flex: 1 1 auto;
+  }
+
+  .cartao-local {
+    max-width: none;
+  }
+}
+
+/* Janela baixa no computador (notebook pequeno, janela achatada): o selo e a dica de rolagem em linha própria
+   somam ~70 px ao topo, então os espaços do hero encolhem para tudo caber na primeira tela */
+@media (min-width: 1024px) and (max-height: 700px) {
+  .hero-a2 {
+    padding-block: var(--esp-5);
+  }
+
+  .hero-a2__texto {
+    gap: var(--esp-4);
+  }
+
+  /* a malha deixa de pedir 28rem de altura: o cartão embaixo dela também precisa caber (3 classes de especificidade
+     para vencer ".hero-a2 .abertura__area", que vem mais abaixo no arquivo e vale para a réplica da abertura) */
+  .hero-a2 .hero-a2__lado > .malha,
+  .hero-a2 .hero-a2__lado > .abertura__area {
+    min-height: 20rem;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 620px) {
+  .hero-a2 {
+    padding-block: var(--esp-3);
+  }
+
+  .hero-a2__texto {
+    gap: var(--esp-3);
+  }
+
+  .hero-a2__lado {
+    gap: var(--esp-4);
+  }
+
+  /* o "role ↓" é link de teclado e mouse: aqui ele perde a folga de toque para não empurrar o resto */
+  .hero-a2__texto .dica-rolagem {
+    min-height: 1.75rem;
+  }
+}
+
 /* Malha estática em CSS (V1; o WebGL da V2 entra por cima). Pontos cinza, azuis perto do centro, verdes no meio. */
 .malha {
   --malha-passo: 20px;

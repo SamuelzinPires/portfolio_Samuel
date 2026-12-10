@@ -1,0 +1,13 @@
+---
+// Selo do topo da home: pílula com ponto verde ("Aberto a estágio ou vaga júnior"). O texto vem de src/data/site.ts.
+// Compartilhado pelo hero e pela réplica da abertura, para as duas ficarem sempre iguais.
+import { site } from '../data/site';
+
+interface Props {
+  class?: string;
+}
+
+const { class: classe } = Astro.props;
+---
+
+<p class:list={['selo', classe]}><span class="selo__ponto" aria-hidden="true"></span>{site.selo}</p>

@@ -1,0 +1,20 @@
+---
+// Cartão de localidade do topo da home: pino, cidade e modalidade de trabalho (src/data/site.ts). Sem etiquetas de
+// tecnologia, de propósito: elas entram na parte de Tecnologias, tiradas dos dados dos projetos.
+import { site } from '../data/site';
+import Icone from './Icone.astro';
+
+interface Props {
+  class?: string;
+}
+
+const { class: classe } = Astro.props;
+---
+
+<p class:list={['cartao-local', classe]}>
+  <Icone nome="pino" class="icone--local" />
+  <span class="cartao-local__texto">
+    <span class="cartao-local__cidade">{site.cidade}</span>
+    <span class="cartao-local__modalidade">{site.modalidade}</span>
+  </span>
+</p>
