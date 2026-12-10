@@ -4919,3 +4919,35 @@ html[data-zoom]::view-transition-new(conteudo) {
     animation: none !important;
   }
 }
+/* toque (celular e tablet): sem zoom e sem recortar a página inteira.
+   Dar nome à <main> faz o navegador fotografar a página toda (a do mapa é muito alta) e animar essa foto
+   gigante: é isso que travava ao abrir um projeto. Sem o nome, só a tela visível é fotografada
+   (barata) e a troca vira um fade curto com uma aproximação bem leve. */
+@keyframes suave-sai {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes suave-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .pagina__main {
+    view-transition-name: none;
+  }
+
+  ::view-transition-old(root) {
+    animation: suave-sai var(--dur-media) var(--ease-padrao) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: suave-entra var(--dur-lenta) var(--ease-saida) both;
+    transform-origin: 50% 30%;
+  }
+}
+

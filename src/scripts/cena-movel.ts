@@ -61,8 +61,14 @@ function montar(raiz: HTMLElement): Cena | null {
   };
 
   // medidas: o quanto o anel precisa crescer (em unidades do desenho) para cobrir a tela e de onde a grade se aproxima
+  // a geometria da cena é medida só quando o tamanho muda; no quadro a rolagem vira conta com o scrollY
+  // (ler layout a cada quadro, logo depois de outros scripts escreverem, forçava recálculo e travava o toque)
   let raioAlvo = 600;
+  let topoNoDocumento = 0;
+  let distancia = 0;
   const medir = () => {
+    distancia = trilho.offsetHeight;
+    topoNoDocumento = raiz.getBoundingClientRect().top + window.scrollY;
     const ctm = svg.getScreenCTM();
     if (!ctm) return;
     const ponto = svg.createSVGPoint();
@@ -80,8 +86,7 @@ function montar(raiz: HTMLElement): Cena | null {
   let pintado = -1;
   let rolando = false;
   const pintar = (forcar = false) => {
-    const distancia = trilho.offsetHeight;
-    const p = distancia > 0 ? limitar(-raiz.getBoundingClientRect().top / distancia) : 0;
+    const p = distancia > 0 ? limitar((window.scrollY - topoNoDocumento) / distancia) : 0;
     if (!forcar && Math.abs(p - pintado) < 0.0003) return false;
     pintado = p;
     const e = etapaMovel(p);
@@ -168,6 +173,7 @@ function montar(raiz: HTMLElement): Cena | null {
   for (const tipo of ['scroll', 'resize']) window.addEventListener(tipo, acordar, { ...opcoes, passive: true });
   const olho = new ResizeObserver(() => (medir(), pintar(true)));
   olho.observe(palco);
+  olho.observe(document.body); // algo acima da cena mudou de altura (fonte, imagem): mede de novo
 
   // o título da seção de projetos entra com um pequeno zoom quando aparece
   const titulo = document.querySelector<HTMLElement>('.projetos .titulo-pagina');

@@ -345,3 +345,20 @@ export function calcularCurva(entrada: readonly EntradaCurva[]): Curva {
   const ordenados = [...entrada].sort((a, b) => a.inicio.getTime() - b.inicio.getTime() || a.id.localeCompare(b.id));
   return { horizontal: curvaHorizontal(ordenados), vertical: curvaVertical(ordenados) };
 }
+
+// ── A linha da lista no celular se desenha com a rolagem (src/scripts/curva-desenho.ts) ──
+
+/** A ponta da linha anda nesta altura da janela (0 = topo). */
+export const ALTURA_NA_TELA = 0.82;
+
+/**
+ * Até onde a linha deve estar desenhada (em px a partir do topo dela): a ponta acompanha `ALTURA_NA_TELA` da janela; no fim
+ * da página, ela fecha inteira. Nunca passa de `alturaTotal` nem fica negativa. Rolar para cima desfaz (função do `topo`).
+ */
+export function alvoDaLinha(topoDoDesenhoNaTela: number, alturaDaJanela: number, alturaTotal: number, noFimDaPagina: boolean): number {
+  if (noFimDaPagina) return alturaTotal;
+  return Math.min(alturaTotal, Math.max(0, alturaDaJanela * ALTURA_NA_TELA - topoDoDesenhoNaTela));
+}
+
+/** O ponto (a `topoDoPonto` px do topo da linha) já foi alcançado pela linha desenhada até `desenhado` px? */
+export const pontoJaDesenhado = (topoDoPonto: number, desenhado: number) => topoDoPonto <= desenhado + 2;

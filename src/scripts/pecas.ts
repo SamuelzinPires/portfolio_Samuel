@@ -15,7 +15,11 @@
 //   [data-teclas]      área que aceita as setas do teclado (data-passo-h / data-passo-v = tamanho do passo)
 // Mouse abre ao passar; toque e teclado abrem ao tocar/focar. Nada anima: respeita reduced-motion.
 
-const formatoPercentual = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// criado só na primeira vez que um número é mostrado: abrir o Intl na chegada da página custava dezenas de ms no celular
+let formatoCache: Intl.NumberFormat | null = null;
+const formatoPercentual = {
+  format: (n: number) => (formatoCache ??= new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })).format(n),
+};
 
 function preparar(raiz: HTMLElement) {
   if (raiz.dataset.pronta) return;
@@ -119,6 +123,10 @@ function preparar(raiz: HTMLElement) {
 }
 
 // Com a navegação sem recarregar (ClientRouter) este módulo roda uma vez; quem se repete é o evento.
+// A peça já chega pronta no HTML; o script só liga a interação. Ligar na hora da chegada competia com a transição da
+// página (travadinha no celular), então espera o navegador ficar livre (no máximo 400 ms).
+const ligarPecas = () => document.querySelectorAll<HTMLElement>('[data-peca]').forEach(preparar);
 document.addEventListener('astro:page-load', () => {
-  document.querySelectorAll<HTMLElement>('[data-peca]').forEach(preparar);
+  if ('requestIdleCallback' in window) requestIdleCallback(ligarPecas, { timeout: 400 });
+  else setTimeout(ligarPecas, 120);
 });
