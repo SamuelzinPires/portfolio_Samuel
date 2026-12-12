@@ -10,6 +10,7 @@ import CenaMovel from '../components/CenaMovel.astro';
 import Malha from '../components/Malha.astro';
 import Projetos from '../components/projetos/Projetos.astro';
 import Selo from '../components/Selo.astro';
+import Tecnologias from '../components/Tecnologias.astro';
 import { logDaHome } from '../data/pipeline';
 import { site } from '../data/site';
 import Pagina from '../layouts/Pagina.astro';
@@ -78,4 +79,9 @@ const nos = escolhidos.map(({ id, nome, titulo, destaque }) => ({ id, nome, titu
       </div>
     )
   }
+  <div class="tec-fixo" data-tec-fixo>
+    <div class="tec-fixo__palco" data-tec-palco>
+      <Tecnologias nivel="h2" id="tecnologias" cena />
+    </div>
+  </div>
 </Pagina>
