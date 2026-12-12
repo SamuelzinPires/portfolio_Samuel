@@ -1,0 +1,107 @@
+---
+// Tecnologias (modelo A · Prateleiras): quatro categorias lado a lado com cartões de ícone e nome, e uma faixa
+// apagada "Em aprofundamento". HTML real e legível sozinho (sem JavaScript, sem WebGL, com movimento reduzido).
+// A cena da home (scripts/tecnologias.ts) só anima por cima: cada cartão sai do ponto do primeiro projeto que o
+// usa (data-origem). Nenhuma contagem aparece na tela.
+import { agruparTecnologias, origemDosCartoes } from '../lib/tecnologias';
+import { calcularMapa } from '../lib/mapa';
+import { carregarProjetos } from '../lib/projetos';
+
+interface Props {
+  /** "h1" na /tecnologias; "h2" na home, onde o h1 é o nome. */
+  nivel?: 'h1' | 'h2';
+  id?: string;
+  /** Na home (computador): a camada dos pontos dos projetos, de onde os cartões saem. Some sem JavaScript. */
+  cena?: boolean;
+}
+
+const { nivel: Titulo = 'h1', id, cena = false } = Astro.props;
+// os títulos das categorias descem um nível abaixo do título da seção (sem pular nível: h1 → h2, h2 → h3)
+const TituloDoGrupo = Titulo === 'h1' ? 'h2' : 'h3';
+const grupos = agruparTecnologias();
+const projetos = await carregarProjetos();
+const origem = origemDosCartoes(projetos.map((p) => ({ stack: p.data.stack })));
+// url de cada logotipo (arquivo local em src/assets/tecnologias; o build o copia para /_astro/)
+const logos = import.meta.glob<string>('../assets/tecnologias/*.svg', { eager: true, query: '?url', import: 'default' });
+const urlDoIcone = (icone?: string) => (icone ? logos[`../assets/tecnologias/${icone}.svg`] : undefined);
+// os pontos da cena são os do mapa de projetos (mesmas posições horizontais, mesma ordem cronológica)
+const pontos = cena
+  ? calcularMapa(projetos.map((p) => ({ id: p.id, titulo: p.data.titulo, inicio: p.data.inicio, fim: p.data.fim }))).pontos
+  : [];
+const principais = grupos.filter((g) => g.grupo.id !== 'aprofundando');
+const aprofundando = grupos.find((g) => g.grupo.id === 'aprofundando');
+---
+
+<section class="tec" id={id} aria-labelledby="tec-titulo" data-tec-secao>
+  <header class="cabeca-pagina">
+    <p class="linha-resumo" aria-hidden="true">// stack</p>
+    <div class="cabeca-pagina__linha">
+      <Titulo class="titulo-pagina" id="tec-titulo">tecnologias</Titulo>
+      <p class="lead cabeca-pagina__lead cabeca-pagina__lead--sempre cabeca-pagina__lead--lado">
+        As bibliotecas e ferramentas que uso nos meus projetos, por categoria. Também as que estou aprofundando.
+      </p>
+    </div>
+  </header>
+
+  <div class="tec__corpo" data-tec-corpo>
+    {
+      cena && (
+        <div class="tec__voo" aria-hidden="true" data-tec-voo>
+          <span class="tec__fio" data-tec-fio />
+          {pontos.map((p) => <span class="tec__ponto" data-tec-ponto data-x={p.xPct} />)}
+          <span class="tec__log" data-tec-log />
+        </div>
+      )
+    }
+    <div class="tec__grade">
+      {
+        principais.map(({ grupo, itens }) => (
+          <section class="tec__grupo" aria-labelledby={`tec-g-${grupo.id}`} data-tec-grupo={grupo.id}>
+            <TituloDoGrupo class="tec__grupo-titulo" id={`tec-g-${grupo.id}`}>{grupo.titulo}</TituloDoGrupo>
+            <ul class="tec__lista" role="list">
+              {itens.map((t) => (
+                <li class="tec__cartao" data-tec-cartao={t.id} data-origem={origem[t.id] ?? -1}>
+                  {urlDoIcone(t.icone) ? (
+                    <span class="tec__icone" aria-hidden="true">
+                      <img src={urlDoIcone(t.icone)} alt="" width="28" height="28" decoding="async" />
+                    </span>
+                  ) : (
+                    <span class="tec__icone tec__icone--texto" aria-hidden="true">{t.monograma}</span>
+                  )}
+                  <span class="tec__nome">{t.nome}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+
+    {
+      aprofundando && (
+        <section class="tec__grupo tec__grupo--estudo" aria-labelledby="tec-g-aprofundando" data-tec-grupo="aprofundando">
+          <TituloDoGrupo class="tec__grupo-titulo" id="tec-g-aprofundando">{aprofundando.grupo.titulo}</TituloDoGrupo>
+          <ul class="tec__lista" role="list">
+            {aprofundando.itens.map((t) => (
+              <li class="tec__cartao tec__cartao--estudo" data-tec-cartao={t.id} data-origem={origem[t.id] ?? -1}>
+                {urlDoIcone(t.icone) ? (
+                  <span class="tec__icone" aria-hidden="true">
+                    <img src={urlDoIcone(t.icone)} alt="" width="28" height="28" decoding="async" />
+                  </span>
+                ) : (
+                  <span class="tec__icone tec__icone--texto" aria-hidden="true">{t.monograma}</span>
+                )}
+                <span class="tec__nome">{t.nome}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+  </div>
+</section>
+
+<script>
+  import '../scripts/tecnologias';
+</script>

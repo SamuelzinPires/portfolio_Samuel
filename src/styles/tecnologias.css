@@ -1,0 +1,253 @@
+/*
+ * Tecnologias (modelo A · Prateleiras). Só variáveis do tema (tokens.css): nenhuma cor solta, e o tema claro entra
+ * depois sem retrabalho. Prefixo próprio (tec) para não colidir com o componentes.css.
+ * Sem JavaScript tudo aparece parado e legível. A animação (scripts/tecnologias.ts) só age sob html[data-tec].
+ */
+
+.tec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+  padding-bottom: var(--esp-secao-base);
+}
+
+.tec__corpo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-6);
+}
+
+/* ── Categorias: 1 coluna (celular) → 2×2 (768) → 4 lado a lado (1280) ── */
+.tec__grade {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--esp-6) var(--grade-gap);
+}
+
+@media (min-width: 768px) {
+  .tec__grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .tec__grade {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.tec__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.tec__grupo-titulo {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-cartao);
+  font-weight: var(--peso-forte);
+  line-height: var(--entrelinha-secao);
+  letter-spacing: var(--tracking-cartao);
+  padding-bottom: var(--esp-3);
+  border-bottom: var(--borda);
+}
+
+/* ── Cartões: quadrado arredondado, logotipo em cima e nome embaixo ── */
+.tec__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  grid-auto-rows: 1fr;
+  gap: var(--esp-3);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* celular: três por linha, como no desenho */
+@media (max-width: 767px) {
+  .tec__lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.tec__cartao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--esp-2);
+  min-width: 0;
+  padding: var(--esp-3) var(--esp-1) var(--esp-3);
+  background: var(--cor-painel);
+  border: var(--borda);
+  border-radius: var(--raio-botao);
+  text-align: center;
+  transition: border-color var(--dur-media) var(--ease-padrao), background-color var(--dur-media) var(--ease-padrao);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tec__cartao:hover {
+    border-color: var(--cor-prox-fraco);
+  }
+}
+
+/* ícone sobre um chip claro: os logotipos escuros (GitHub, Git, Linux…) continuam legíveis no tema escuro */
+.tec__icone {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--cor-texto);
+  border-radius: var(--raio-botao);
+}
+
+.tec__icone img {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+/* sem logotipo (Pandera, Delta Lake): monograma tracejado, nunca um logotipo inventado */
+.tec__icone--texto {
+  background: transparent;
+  border: 1px dashed var(--cor-apagado);
+  color: var(--cor-apagado);
+  font-size: var(--texto-nav);
+  font-weight: var(--peso-forte);
+  letter-spacing: 0;
+}
+
+.tec__nome {
+  font-size: var(--texto-rotulo);
+  line-height: var(--entrelinha-media);
+  color: var(--cor-texto);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* ── "Em aprofundamento": faixa apagada, borda tracejada ── */
+.tec__grupo--estudo .tec__grupo-titulo {
+  color: var(--cor-apagado);
+  border-bottom-style: dashed;
+}
+
+.tec__grupo--estudo .tec__lista {
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 10.5rem));
+}
+
+@media (max-width: 767px) {
+  .tec__grupo--estudo .tec__lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.tec__cartao--estudo {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--cor-linha);
+}
+
+.tec__cartao--estudo .tec__nome {
+  color: var(--cor-apagado);
+}
+
+/* o monograma já é cinza: baixar mais a opacidade tiraria o contraste do texto */
+.tec__cartao--estudo .tec__icone:not(.tec__icone--texto) {
+  opacity: 0.7;
+}
+
+/* ── Cena da home (computador): só existe com html[data-tec], que o script liga depois de montar tudo ── */
+
+/* a camada dos pontos dos projetos: uma linha pontilhada em cima das categorias, de onde os cartões saem */
+.tec__voo {
+  display: none;
+}
+
+html[data-tec] .tec__voo {
+  display: block;
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--esp-5) * -1);
+  height: 0;
+  pointer-events: none;
+}
+
+.tec__fio {
+  position: absolute;
+  top: 0;
+  height: 0;
+  border-top: 2px dotted var(--cor-prox-fraco);
+}
+
+.tec__ponto {
+  position: absolute;
+  top: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin: -0.375rem 0 0 -0.375rem;
+  background: var(--cor-dado);
+  border-radius: var(--raio-ponto);
+  box-shadow: 0 0 0 0.3125rem var(--cor-chip-fundo);
+}
+
+/* a linha de log que acompanha a viagem: "✓ python" */
+.tec__log {
+  position: absolute;
+  right: 0;
+  top: -0.5rem;
+  font-size: var(--texto-micro);
+  line-height: 1;
+  color: var(--cor-ok);
+  white-space: nowrap;
+}
+
+html[data-tec] .tec-fixo {
+  position: relative;
+  /* respiro entre o fim do mapa de projetos e as tecnologias: a seção só aparece depois de o mapa passar da metade */
+  margin-top: clamp(var(--esp-9), 24svh, 14rem);
+  height: calc(100svh - var(--alt-barra, 4.75rem) + 180svh);
+}
+
+html[data-tec] .tec-fixo__palco {
+  position: sticky;
+  top: var(--alt-barra, 4.75rem);
+  height: calc(100svh - var(--alt-barra, 4.75rem));
+}
+
+html[data-tec] .tec {
+  padding-bottom: 0;
+  transform-origin: 50% 0;
+}
+
+/* o cartão voa por transform; ícone e nome só acendem quando ele já está quase do tamanho final */
+html[data-tec] .tec__cartao {
+  will-change: transform, opacity;
+  border-radius: calc(var(--raio-botao) + var(--tec-r, 0px));
+}
+
+html[data-tec] .tec__cartao > * {
+  opacity: var(--tec-c, 1);
+}
+
+/* ── Celular e janela baixa: os grupos entram em sequência curta (só com html[data-tec-movel], que o script liga) ── */
+html[data-tec-movel] .tec__cartao {
+  transition:
+    opacity var(--dur-lenta) var(--ease-saida),
+    transform var(--dur-lenta) var(--ease-saida),
+    border-color var(--dur-media) var(--ease-padrao),
+    background-color var(--dur-media) var(--ease-padrao);
+}
+
+html[data-tec-movel] .tec__grupo:not(.tec__grupo--entrou) .tec__cartao {
+  opacity: 0;
+  transform: translateY(var(--esp-3)) scale(0.92);
+}
+
+html[data-tec-movel] .tec__cartao:nth-child(2) { transition-delay: 60ms; }
+html[data-tec-movel] .tec__cartao:nth-child(3) { transition-delay: 120ms; }
+html[data-tec-movel] .tec__cartao:nth-child(4) { transition-delay: 180ms; }
+html[data-tec-movel] .tec__cartao:nth-child(5) { transition-delay: 240ms; }
+html[data-tec-movel] .tec__cartao:nth-child(6) { transition-delay: 300ms; }

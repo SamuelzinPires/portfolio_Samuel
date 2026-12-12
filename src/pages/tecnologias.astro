@@ -1,0 +1,16 @@
+---
+// Tecnologias (modelo A): as ferramentas que o Samuel usa nos projetos, por categoria, e as que está aprofundando.
+// A lista vem de src/data/tecnologias.ts; a descrição da página é montada dela (nada digitado duas vezes).
+import Tecnologias from '../components/Tecnologias.astro';
+import { TECNOLOGIAS } from '../data/tecnologias';
+import Pagina from '../layouts/Pagina.astro';
+
+const principais = TECNOLOGIAS.filter((t) => t.grupo !== 'aprofundando').map((t) => t.nome);
+---
+
+<Pagina
+  titulo="Tecnologias — Samuel Pires de Miranda"
+  descricao={`Tecnologias que Samuel Pires de Miranda usa nos projetos de engenharia de dados: ${principais.slice(0, 9).join(', ')} e mais.`}
+>
+  <Tecnologias nivel="h1" />
+</Pagina>
