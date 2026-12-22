@@ -3,13 +3,13 @@ titulo: Data Project Foundations
 resumo: 'Um ETL pequeno com os alicerces de um projeto de dados: testes com pytest, dependências com Poetry e CI no GitHub Actions.'
 tipo: fundação
 nomeCurto: foundations
-inicio: 2026-04-16
-fim: 2026-04-23
+inicio: 2026-04-15
+fim: 2026-04-22
 stack: [Poetry, pytest, GH Actions, Python, Pandas, pytest-cov]
 stackDetalhe: [Python 3.12+, Pandas, Poetry, pytest + pytest-cov, GitHub Actions]
 chamada: 'CI: 8 falhas → 5 verdes'
 numeros:
-  - { valor: 8, rotulo: falhas do CI até acertar a configuração, tom: falha }
+  - { valor: 8, rotulo: falhas do CI até acertar o ambiente, tom: falha }
   - { valor: 5, rotulo: execuções verdes seguidas desde então, tom: ok }
 repo: https://github.com/SamuelzinPires/data-project-foundations
 peca:
@@ -62,4 +62,4 @@ comoFunciona:
 
 Pipeline de dados costuma quebrar em silêncio quando não tem teste nem automação. Este projeto existe para treinar isso, num ETL pequeno o bastante para o foco ficar na engenharia em volta.
 
-As 8 falhas do começo foram de configuração, não de código: nome da pasta do workflow, indentação do YAML e o Poetry pedindo um README e um pacote que não existia.
+As falhas vieram do ambiente do CI: configuração do workflow (nome da pasta, indentação do YAML, o Poetry pedindo um README e um pacote que não existia) e um teste que só funcionava na minha máquina, por causa de um caminho de arquivo, corrigido com `tmp_path`.

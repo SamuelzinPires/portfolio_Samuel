@@ -1,15 +1,15 @@
 ---
 titulo: ETL Vagas Tech
-resumo: 'Extração de vagas da área de dados da Gupy pela API JSON, com paginação automática, limpeza e carga em SQLite: 643 vagas.'
+resumo: 'Extração de vagas da área de dados da Gupy pela API JSON, com paginação automática, limpeza e carga em SQLite: 643 vagas, coleta de março de 2026.'
 tipo: etl
 nomeCurto: etl-vagas
-inicio: 2026-02-25
-fim: 2026-03-07
+inicio: 2026-02-24
+fim: 2026-03-06
 stack: [Requests, Pandas, SQLite, Python]
 stackDetalhe: [Python, Requests, Pandas, SQLite]
 chamada: 643 vagas via API
 numeros:
-  - { valor: 643, rotulo: vagas extraídas da Gupy }
+  - { valor: 643, rotulo: vagas extraídas da Gupy em março de 2026 }
   - { valor: 10, rotulo: 'vagas por página, até a lista acabar' }
 repo: https://github.com/SamuelzinPires/etl-vagas-tech
 peca:

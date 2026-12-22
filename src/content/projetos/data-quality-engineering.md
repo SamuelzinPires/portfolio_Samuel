@@ -24,7 +24,7 @@ peca:
         detalhe: completude · cliente não identificado na transação
       - regra: Quantity ≥ 0
         violacoes: 10624
-        detalhe: menor quantidade na base · −80.995
+        detalhe: quantidades negativas
       - regra: InvoiceNo só dígitos
         violacoes: 9291
         detalhe: notas de cancelamento começam com a letra C
@@ -33,10 +33,10 @@ peca:
         detalhe: cópias exatas medidas no profiling com DuckDB
       - regra: StockCode no padrão
         violacoes: 5265
-        detalhe: 5 dígitos e letra maiúscula opcional · 1.124 códigos distintos fora do padrão
+        detalhe: 5 dígitos e letra maiúscula opcional
       - regra: UnitPrice > 0
         violacoes: 2517
-        detalhe: menor preço na base · −11.062,06
+        detalhe: preço zero ou negativo
     codigo: |
       schema = pa.DataFrameSchema({
           "CustomerID": pa.Column(

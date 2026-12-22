@@ -6,7 +6,7 @@ nomeCurto: northwind
 inicio: 2026-06-10
 fim: 2026-06-10
 stack: [PostgreSQL, Docker, PgAdmin, SQL]
-stackDetalhe: [PostgreSQL 15+, Docker Compose, PgAdmin 4, 'SQL: CTEs, window functions']
+stackDetalhe: [PostgreSQL 15+, Docker Compose, PgAdmin 4 (uso local), 'SQL: CTEs, window functions']
 chamada: 7 views de negócio
 numeros:
   - { valor: 7, rotulo: 'views analíticas, uma por pergunta' }
@@ -90,8 +90,8 @@ peca:
 comoFunciona:
   nota: PostgreSQL 15+ · Docker Compose
   etapas:
-    - { etapa: subir, texto: 'docker compose com PostgreSQL e PgAdmin' }
-    - { etapa: popular, texto: 'carrega a base Northwind: pedidos, clientes, produtos' }
+    - { etapa: subir, texto: 'docker compose com PostgreSQL; PgAdmin 4 local para explorar o banco' }
+    - { etapa: popular, texto: 'carrega a base Northwind (script do roadmap da Jornada de Dados, não incluído no repositório)' }
     - { etapa: criar views, texto: 'sql/views.sql: 7 CREATE OR REPLACE VIEW' }
     - { etapa: consultar, texto: 'SELECT * FROM vw_…, pronto para um dashboard' }
 decisoes:
