@@ -3,6 +3,7 @@
 // (ClientRouter do Astro), rolagem suave e cursor. Sem JavaScript o site é HTML comum, sem nada quebrado.
 // Open Graph (a prévia no LinkedIn e no WhatsApp): título, descrição e imagem de cada página.
 import { ClientRouter } from 'astro:transitions';
+import SpeedInsights from '@vercel/speed-insights/astro';
 import '@fontsource-variable/jetbrains-mono';
 import '@fontsource-variable/inter-tight';
 import 'lenis/dist/lenis.css';
@@ -75,6 +76,7 @@ const porteiro = porteiroFonte.replace(/\r\n?/g, '\n');
     <link rel="preload" href={fonteLatina} as="font" type="font/woff2" crossorigin />
     {fonteTitulo && <link rel="preload" href={fonteTituloLatina} as="font" type="font/woff2" crossorigin />}
     <ClientRouter />
+    <SpeedInsights />
   </head>
   <body>
     <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
