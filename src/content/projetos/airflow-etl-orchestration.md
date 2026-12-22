@@ -3,14 +3,14 @@ titulo: Airflow ETL Orchestration
 resumo: 'Qual percentual da energia gerada no Brasil foi renovável, por dia e por subsistema? Uma DAG diária responde com os dados públicos do ONS.'
 tipo: orquestração
 nomeCurto: airflow
-inicio: 2026-08-18
+inicio: 2026-08-22
 fim: 2026-10-25
 stack: [Airflow 3, Postgres, Pandera, Docker, Python, Pandas]
 stackDetalhe: [Apache Airflow 3, Docker Compose, PostgreSQL, Python, Pandas, Pandera]
 destaque: 1
-chamada: 289 dias de dados · CI verde
+chamada: cerca de 280 dias de dados · CI verde
 numeros:
-  - { valor: 289, rotulo: dias com dado gravado }
+  - { valor: 280, rotulo: dias com dado gravado (aproximado) }
   - { valor: 9, rotulo: testes no CI, tom: ok }
 links:
   - rotulo: dados
